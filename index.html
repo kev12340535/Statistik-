@@ -1,111 +1,155 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>OneByOneFashion – Analyse</title>
+<title>OneByOneFashion · Analyse</title>
 <style>
-:root{color-scheme:dark;--bg:#090d12;--panel:#111923;--panel2:#172330;--line:#263545;--text:#edf3f8;--muted:#91a2b3;--green:#42d392;--red:#ff6b75;--blue:#65adff;--gold:#f3c969}
+:root{color-scheme:dark;--bg:#090d12;--panel:#111923;--panel2:#182431;--line:#263545;--txt:#edf3f8;--muted:#91a2b3;--green:#42d392;--red:#ff727c;--gold:#f3c969;--blue:#70b5ff}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-button,input,select{font:inherit}
-button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:11px 14px;font-weight:650}
-button:active{transform:scale(.98)}
-.app{max-width:1250px;margin:auto;padding:14px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.brand{font-size:19px;font-weight:850;letter-spacing:.2px}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-size:13px}
+.app{max-width:1100px;margin:auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font-size:18px;font-weight:850}
 .brand span{color:var(--green)}
-.sub{font-size:12px;color:var(--muted);margin-top:4px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.primary{background:var(--green);color:#07140e;border:0}
-.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);padding:11px;border:1px solid var(--line);border-radius:15px;margin-bottom:14px}
-.toolbar label{font-size:12px;color:var(--muted)}
-select{background:#0b121a;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:40px}
-.toolbar select{min-width:105px}
-.hint{font-size:12px;color:var(--muted);margin-left:auto}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
-.kpi .label{font-size:12px;color:var(--muted)}
-.kpi .value{font-size:clamp(19px,3vw,27px);font-weight:850;margin-top:8px;overflow-wrap:anywhere}
-.kpi .small{font-size:11px;color:var(--muted);margin-top:5px}
-.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}
-.section{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:13px;min-width:0}
-.section h2{font-size:16px;margin:0 0 12px}
-.two{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
-.bars{display:grid;gap:10px}
-.barrow{display:grid;grid-template-columns:85px 1fr 85px;gap:8px;align-items:center;font-size:12px}
-.track{height:10px;background:#253444;border-radius:20px;overflow:hidden}
-.fill{height:100%;background:var(--green);border-radius:20px}
-.tablewrap{overflow:auto;max-width:100%}
-table{width:100%;border-collapse:collapse;min-width:620px;font-size:12px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:var(--muted);font-weight:650;position:sticky;top:0;background:var(--panel)}
-td.num,th.num{text-align:right}
-.rank{color:var(--gold);font-weight:800}
-.notice{font-size:12px;line-height:1.5;color:var(--muted)}
-.limitbox{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.limitbox>div{background:var(--panel2);border-radius:10px;padding:11px}
-.limitbox b{display:block;font-size:18px;margin-top:5px}
-.progress{height:9px;background:#263545;border-radius:20px;overflow:hidden;margin-top:10px}
-.progress span{display:block;height:100%;background:var(--gold)}
-.fileinput{display:none}
-.empty{padding:28px 12px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
-.invoice{color:var(--blue);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0}
-.footer{padding:18px 4px;color:var(--muted);font-size:11px;line-height:1.5}
-.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:15px;z-index:20}
+.sub,.muted,.note{color:var(--muted);font-size:11px}
+.actions,.nav,.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+button{font-weight:650;cursor:pointer}
+button.active,.primary{background:var(--green);color:#06140d;border-color:var(--green)}
+button:active{transform:scale(.98)}
+.nav{padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.nav button{flex:1;min-width:0;padding:9px 5px;font-size:12px}
+.filters{background:var(--panel);border:1px solid var(--line);padding:9px;border-radius:12px;margin-bottom:10px}
+.filters label{font-size:11px;color:var(--muted)}
+select{padding:8px}
+.page{display:none}
+.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0}
+.klabel{color:var(--muted);font-size:11px}
+.kval{font-size:clamp(17px,2.5vw,24px);font-weight:850;margin-top:6px;overflow-wrap:anywhere}
+.ksub{color:var(--muted);font-size:10px;margin-top:4px}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.gold{color:var(--gold)}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
+.panel h2{font-size:14px;margin:0 0 10px}
+.panel h3{font-size:12px;margin:0 0 8px}
+.rows{display:grid;gap:7px}
+.line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:12px}
+.line:last-child{border:0}
+.line span:first-child{color:var(--muted)}
+.line b{text-align:right}
+.table{display:grid;gap:6px}
+.itemrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.itemrow:last-child{border:0}
+.itemname{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.itemmeta{font-size:10px;color:var(--muted);margin-top:3px}
+.itemvalue{text-align:right;font-size:12px;font-weight:750;white-space:nowrap}
+.itemvalue small{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:3px}
+.months{display:grid;gap:8px}
+.month{display:grid;grid-template-columns:32px 1fr auto;gap:7px;align-items:center;font-size:11px}
+.track{height:8px;border-radius:10px;background:#293847;overflow:hidden}
+.fill{height:100%;background:var(--green)}
+.warn{border:1px solid #80662b;background:#302817;border-radius:12px;padding:12px;margin-top:9px}
+.warn strong{color:var(--gold)}
+.good{border-color:#286b50;background:#10271e}
+.bad{border-color:#85434a;background:#2c171a}
+.scroll{overflow:visible}
+.sale{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px;margin:7px 0}
+.salehead{display:flex;justify-content:space-between;gap:8px}
+.salegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px}
+.salegrid div{min-width:0}
+.salegrid small{display:block;color:var(--muted);font-size:9px}
+.salegrid b{font-size:11px;overflow-wrap:anywhere}
+.pill{font-size:10px;border-radius:20px;padding:3px 7px;background:#263545;color:var(--muted)}
+.pill.cancel{color:var(--red);background:#3a2024}
+.file{display:none}
+.empty{padding:25px 12px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);line-height:1.6}
+.footer{font-size:10px;color:var(--muted);padding:14px 2px;line-height:1.5}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:12px;z-index:10}
 .modal.open{display:flex}
-.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(900px,100%);max-height:90dvh;overflow:auto;padding:15px}
-.modalhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.modalhead h2{font-size:17px;margin:0}
-.modalbody img{display:block;max-width:100%;height:auto;margin:auto;border-radius:8px}
-.compare{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.limitbox{grid-template-columns:1fr 1fr}.app{padding:11px}.brand{font-size:17px}.hint{width:100%;margin-left:0}.actions button{padding:10px}.kpi{padding:12px}}
-@media(max-width:380px){.limitbox{grid-template-columns:1fr}.grid{gap:7px}.kpi .value{font-size:19px}}
+.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;max-width:900px;width:100%;max-height:92dvh;overflow:auto}
+.modalhead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+.modalbody img{display:block;max-width:100%;height:auto;margin:auto}
+@media(max-width:650px){
+.app{padding:9px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.kpi{padding:9px}
+.kval{font-size:19px}
+.panels{grid-template-columns:1fr}
+.brand{font-size:16px}
+.nav button{font-size:11px}
+.salegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
-<div class="app">
-<header class="top">
+<main class="app">
+<header>
 <div>
 <div class="brand">OneByOne<span>Fashion</span> · Analyse</div>
-<div class="sub">Verkaufsanalyse · Gewinn · Marge · Jahresvergleich</div>
+<div class="sub">Bestand · Verkäufe · Gewinn · Jahresvergleich</div>
 </div>
 <div class="actions">
-<button id="importBtn" class="primary">＋ JSON-Backup laden</button>
-<button id="exportBtn">Daten exportieren</button>
-<input id="fileInput" class="fileinput" type="file" accept=".json,application/json">
+<button class="primary" id="loadBtn">JSON laden</button>
+<button id="saveBtn">Daten exportieren</button>
+<input class="file" id="file" type="file" accept=".json,application/json">
 </div>
 </header>
-<div class="toolbar">
-<label for="yearSelect">Analysejahr</label>
-<select id="yearSelect"><option value="all">Alle Jahre</option></select>
-<div class="compare">
-<label for="compareSelect">Vergleich</label>
-<select id="compareSelect"><option value="">Kein Vergleich</option></select>
-</div>
-<span class="hint" id="dataStatus">Noch kein Backup geladen</span>
-</div>
-<div id="dashboard">
-<div class="empty">Bitte lade dein JSON-Backup aus der Lager-App. Die Analyse-App verändert deine Lagerdaten nicht.</div>
-</div>
-<div class="footer">Gewinn in dieser App = Verkaufspreis minus Einkaufspreis der Ware. Versandkosten und Gebühren werden separat angezeigt und nicht vom Warengewinn abgezogen. Die Auswertung ersetzt keine steuerliche Prüfung.</div>
-</div>
 
-<div class="modal" id="invoiceModal">
+<nav class="nav">
+<button class="active" data-page="home">Übersicht</button>
+<button data-page="sales">Verkäufe</button>
+<button data-page="best">Bestseller</button>
+<button data-page="stock">Lager</button>
+</nav>
+
+<section class="filters">
+<label>Jahr&nbsp;</label>
+<select id="year"><option value="all">Alle Jahre</option></select>
+<label>Vergleich&nbsp;</label>
+<select id="compare"><option value="">Aus</option></select>
+<span class="note" id="status">Noch kein Backup geladen</span>
+</section>
+
+<section class="page active" id="home">
+<div id="homeContent" class="empty">Bitte das JSON-Backup aus deiner Lager-App laden.</div>
+</section>
+<section class="page" id="sales">
+<div id="salesContent" class="empty">Noch keine Verkaufsdaten geladen.</div>
+</section>
+<section class="page" id="best">
+<div id="bestContent" class="empty">Noch keine Verkaufsdaten geladen.</div>
+</section>
+<section class="page" id="stock">
+<div id="stockContent" class="empty">Noch keine Lagerdaten geladen.</div>
+</section>
+
+<div class="footer">
+Warengewinn = Verkaufserlös minus Einkaufspreis der verkauften Ware.
+Versandkosten und Gebühren werden getrennt gezeigt und nicht vom Warengewinn abgezogen.
+Der Auszahlungsbetrag wird – soweit die Sicherung entsprechende Daten enthält – separat berechnet.
+Die 24.000-€-Warnung ist eine vorsichtige persönliche Warnschwelle, keine steuerliche Rechtsauskunft.
+</div>
+</main>
+
+<div class="modal" id="modal">
 <div class="modalbox">
 <div class="modalhead">
-<h2 id="invoiceTitle">Hinterlegte Rechnung</h2>
+<b id="modalTitle">Rechnung</b>
 <div class="actions">
-<button id="downloadInvoice">Herunterladen</button>
-<button id="closeInvoice">Zurück</button>
+<button id="download">Herunterladen</button>
+<button id="back">Zurück</button>
 </div>
 </div>
-<div class="modalbody" id="invoiceBody"></div>
+<div id="modalBody" class="modalbody"></div>
 </div>
 </div>
 
@@ -114,348 +158,446 @@ td.num,th.num{text-align:right}
 
 const $=s=>document.querySelector(s);
 const money=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(Number(n)||0);
-const num=n=>{const x=Number(n);return Number.isFinite(x)?x:0};
-const dateYear=s=>{
- if(!s)return null;
- const d=new Date(String(s).slice(0,10)+'T12:00:00');
- return Number.isNaN(d.getTime())?null:d.getFullYear();
+const n=v=>{let x=Number(v);return Number.isFinite(x)?x:0};
+
+let DB={artikel:[],sales:[]};
+let invoiceData=null;
+
+const yearOf=v=>{
+if(!v)return null;
+let m=String(v).match(/(20\d{2})/);
+return m?+m[1]:null;
 };
 
-let db={artikel:[],sales:[]},activeInvoice=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
 
-function normalize(raw){
- if(!raw||!Array.isArray(raw.artikel)||!Array.isArray(raw.sales))
-  throw Error('Das JSON-Backup enthält nicht die erwarteten Bereiche „artikel“ und „sales“.');
- db.artikel=raw.artikel;
- db.sales=raw.sales;
+function keyName(s){
+return String(s||'').toLowerCase()
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g,'')
+.replace(/&/g,' und ')
+.replace(/[^a-z0-9]+/g,' ')
+.replace(/\b(gr|grosse|größe|size)\s*\d+\b/g,' ')
+.replace(/\b\d{2,3}\b/g,' ')
+.replace(/\b(428964 903|428964903)\b/g,'428964903')
+.replace(/\s+/g,' ').trim();
+}
+
+function canonicalName(s){
+let x=keyName(s);
+return x.replace(/\b(kids|kid|kinder)\b/g,'kids')
+.replace(/\b(ski und freizeit|ski freizeit)\b/g,'ski freizeit')
+.replace(/\b(jacke|freizeitjacke)\b/g,'jacke')
+.replace(/\b(dorian b|dorian)\b/g,'dorian')
+.replace(/\s+/g,' ').trim();
+}
+
+function similar(a,b){
+if(a===b)return true;
+if(!a||!b)return false;
+if(a.includes(b)||b.includes(a))
+return Math.min(a.length,b.length)/Math.max(a.length,b.length)>.72;
+let A=a.split(' '),B=b.split(' ');
+let common=A.filter(x=>B.includes(x)).length;
+return common/Math.max(A.length,B.length)>.82;
+}
+
+function matchItem(s){
+return DB.artikel.find(a=>String(a.artnr)===String(s.artnr))||null;
 }
 
 function validSales(){
- return db.sales.filter(s=>!s.isStorno&&dateYear(s.date));
+return DB.sales.filter(s=>!s.isStorno);
 }
 
-function getItem(s){
- return db.artikel.find(a=>
-  String(a.artnr)===String(s.artnr)||
-  String(a.id)===String(s.itemId)
- )||null;
+function inYear(s,y){
+return y==='all'||yearOf(s.date)===+y;
 }
 
-function salesFor(year){
- return validSales().filter(s=>year==='all'||dateYear(s.date)===Number(year));
+function salesFor(y){
+return validSales().filter(s=>inYear(s,y));
 }
 
 function calc(s){
- const qty=Math.max(0,num(s.qty));
- const revenue=num(s.total);
- const cost=num(s.buyPrice)*qty;
- return{
-  qty,revenue,cost,
-  profit:revenue-cost,
-  shipping:num(s.shipping),
-  fees:num(s.fees)
- };
+let q=Math.max(0,n(s.qty));
+let rev=n(s.total);
+let it=matchItem(s);
+let unitCost=(s.buyPrice!==undefined&&s.buyPrice!==null&&s.buyPrice!=='')
+?n(s.buyPrice):n(it?.preis);
+return{
+qty:q,
+revenue:rev,
+cost:unitCost*q,
+profit:rev-unitCost*q,
+shipping:n(s.shipping),
+fees:n(s.fees),
+payout:rev-n(s.shipping)-n(s.fees)
+};
 }
 
-function aggregate(list){
- return list.reduce((a,s)=>{
-  const c=calc(s);
-  a.qty+=c.qty;
-  a.revenue+=c.revenue;
-  a.cost+=c.cost;
-  a.profit+=c.profit;
-  a.shipping+=c.shipping;
-  a.fees+=c.fees;
-  a.orders++;
-  return a;
- },{qty:0,revenue:0,cost:0,profit:0,shipping:0,fees:0,orders:0});
+function sum(rows){
+return rows.reduce((a,s)=>{
+let c=calc(s);
+a.qty+=c.qty;
+a.rev+=c.revenue;
+a.cost+=c.cost;
+a.profit+=c.profit;
+a.shipping+=c.shipping;
+a.fees+=c.fees;
+a.payout+=c.payout;
+a.rows++;
+return a;
+},{qty:0,rev:0,cost:0,profit:0,shipping:0,fees:0,payout:0,rows:0});
 }
 
-function fmtPct(n){
- return (Number.isFinite(n)?n:0).toLocaleString('de-DE',{maximumFractionDigits:1})+' %';
-}
-
-function escapeHTML(s){
- return String(s??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- }[c]));
-}
-
-function fillYears(){
- const years=[...new Set([
-  ...db.sales.map(s=>dateYear(s.date)),
-  ...db.artikel.map(a=>dateYear(a.datum))
- ].filter(Boolean))].sort((a,b)=>b-a);
-
- const y=$('#yearSelect'),c=$('#compareSelect');
- y.innerHTML='<option value="all">Alle Jahre</option>'+
-  years.map(v=>`<option value="${v}">${v}</option>`).join('');
- c.innerHTML='<option value="">Kein Vergleich</option>'+
-  years.map(v=>`<option value="${v}">${v}</option>`).join('');
-
- if(years.includes(new Date().getFullYear()))
-  y.value=String(new Date().getFullYear());
+function margin(x){
+return x.rev?x.profit/x.rev*100:0;
 }
 
 function kpi(label,value,sub='',color=''){
- return `<div class="kpi">
- <div class="label">${label}</div>
- <div class="value ${color}">${value}</div>
- <div class="small">${sub}</div>
- </div>`;
+return `<div class="kpi">
+<div class="klabel">${label}</div>
+<div class="kval ${color}">${value}</div>
+<div class="ksub">${sub}</div>
+</div>`;
+}
+
+function itemGroups(rows){
+let groups=[];
+for(const s of rows){
+let name=s.name||matchItem(s)?.name||'Unbekannter Artikel';
+let k=canonicalName(name);
+let g=groups.find(g=>similar(g.key,k));
+if(!g){
+g={key:k,name,qty:0,rev:0,cost:0,profit:0,count:0,variants:new Set()};
+groups.push(g);
+}
+let c=calc(s);
+g.qty+=c.qty;
+g.rev+=c.revenue;
+g.cost+=c.cost;
+g.profit+=c.profit;
+g.count++;
+g.variants.add(name);
+}
+return groups.sort((a,b)=>b.qty-a.qty);
+}
+
+function fillYears(){
+let ys=[...new Set([
+...DB.sales.map(s=>yearOf(s.date)),
+...DB.artikel.map(a=>yearOf(a.datum))
+].filter(Boolean))].sort((a,b)=>b-a);
+
+$('#year').innerHTML='<option value="all">Alle Jahre</option>'+
+ys.map(y=>`<option>${y}</option>`).join('');
+
+$('#compare').innerHTML='<option value="">Aus</option>'+
+ys.map(y=>`<option>${y}</option>`).join('');
+
+let now=new Date().getFullYear();
+if(ys.includes(now))$('#year').value=String(now);
+}
+
+function renderHome(){
+let y=$('#year').value;
+let rows=salesFor(y);
+let t=sum(rows);
+let items=DB.artikel;
+let stockUnits=items.reduce((v,a)=>v+n(a.menge),0);
+let stockValue=items.reduce((v,a)=>v+n(a.menge)*n(a.preis),0);
+
+let stornoRows=DB.sales.filter(s=>
+s.isStorno&&(y==='all'||yearOf(s.date)===+y)
+);
+let stornos=stornoRows.reduce((v,s)=>v+Math.max(0,n(s.qty)),0);
+let uniqueInvoices=new Set(rows.map(s=>s.invoiceNr).filter(Boolean)).size;
+
+let current=DB.sales.filter(s=>
+!s.isStorno&&yearOf(s.date)===new Date().getFullYear()
+);
+let cy=sum(current);
+let month=Math.max(1,new Date().getMonth()+1);
+let projection=cy.rev/month*12;
+let remain=Math.max(0,24000-cy.rev);
+let hit=cy.rev>=24000?'Warnschwelle erreicht':
+cy.rev/month>0
+?new Date(new Date().getFullYear(),
+new Date().getMonth()+Math.ceil(remain/(cy.rev/month)),1)
+.toLocaleDateString('de-DE',{month:'long',year:'numeric'})
+:'Noch nicht berechenbar';
+
+let pct=Math.min(100,cy.rev/24000*100);
+let warning=cy.rev>=24000?'bad':cy.rev>=22000?'':'good';
+
+let comp=$('#compare').value;
+let compT=comp?sum(salesFor(comp)):null;
+
+$('#homeContent').className='';
+$('#homeContent').innerHTML=`
+<div class="grid">
+${kpi('Umsatz',money(t.rev),`${rows.length} Verkaufspositionen`)}
+${kpi('Warengewinn',money(t.profit),'Verkauf minus Einkauf',t.profit>=0?'green':'red')}
+${kpi('Marge',margin(t).toFixed(1).replace('.',',')+' %','Warengewinn / Umsatz')}
+${kpi('Verkäufe',uniqueInvoices,'Eindeutige Rechnungsnummern')}
+${kpi('Verkaufte Stück',t.qty,'Mengen aus allen gültigen Verkäufen')}
+${kpi('Artikel im Lager',items.length,'Unterschiedliche Lagerpositionen')}
+${kpi('Bestandsmenge',stockUnits,'Alle Stück zusammen')}
+${kpi('Aktueller Warenwert',money(stockValue),'Menge × Einkaufspreis')}
+${kpi('Stornierte Stück',stornos,'Nicht im Umsatz / Gewinn enthalten','red')}
+</div>
+
+<div class="panels">
+<div class="panel">
+<h2>Gewinn und Zahlungsübersicht</h2>
+<div class="rows">
+<div class="line"><span>Umsatz</span><b>${money(t.rev)}</b></div>
+<div class="line"><span>Einkaufskosten verkaufter Ware</span><b>− ${money(t.cost)}</b></div>
+<div class="line"><span>Warengewinn</span><b class="green">${money(t.profit)}</b></div>
+<div class="line"><span>Marge</span><b>${margin(t).toFixed(1).replace('.',',')} %</b></div>
+<div class="line"><span>Versandkosten (separat)</span><b>${money(t.shipping)}</b></div>
+<div class="line"><span>Gebühren (separat)</span><b>${money(t.fees)}</b></div>
+<div class="line"><span>Rechnerischer Auszahlungsbetrag*</span><b>${money(t.payout)}</b></div>
+</div>
+<p class="note">* Umsatz minus hinterlegte Versandkosten und Gebühren. Nicht mit Warengewinn gleichzusetzen.</p>
+</div>
+
+<div class="panel">
+<h2>Monatlicher Umsatz · ${y==='all'?'alle Jahre':y}</h2>
+<div class="months">${monthBars(rows)}</div>
+</div>
+</div>
+
+<div class="warn ${warning}">
+<strong>Umsatz-Warnschwelle: 24.000 €</strong>
+<div class="line"><span>Aktueller Umsatz ${new Date().getFullYear()}</span><b>${money(cy.rev)}</b></div>
+<div class="line"><span>Bis zur Warnschwelle</span><b>${money(remain)}</b></div>
+<div class="line"><span>Hochrechnung Jahresende</span><b>${money(projection)}</b></div>
+<div class="line"><span>Voraussichtlich erreicht</span><b>${hit}</b></div>
+<div class="track"><div class="fill" style="width:${pct}%;background:var(--gold)"></div></div>
+<p class="note">Die Warnung erscheint ab 22.000 € verstärkt und ab 24.000 € deutlich. Die gesetzliche Kleinunternehmergrenze muss getrennt geprüft werden.</p>
+</div>
+
+${compT?`<div class="panel" style="margin-top:9px">
+<h2>Jahresvergleich ${comp} ↔ ${y}</h2>
+${compareRows(compT,t)}
+</div>`:''}`;
+}
+
+function monthBars(rows){
+let months=Array.from({length:12},(_,i)=>({
+label:['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][i],
+v:sum(rows.filter(s=>new Date((s.date||'')+'T12:00:00').getMonth()===i)).rev
+}));
+let max=Math.max(1,...months.map(x=>x.v));
+return months.map(x=>`
+<div class="month">
+<span>${x.label}</span>
+<div class="track"><div class="fill" style="width:${x.v/max*100}%"></div></div>
+<b>${money(x.v)}</b>
+</div>`).join('');
+}
+
+function compareRows(a,b){
+return [
+['Umsatz',a.rev,b.rev],
+['Warengewinn',a.profit,b.profit],
+['Marge',margin(a),margin(b)],
+['Verkaufte Stück',a.qty,b.qty]
+].map(([l,x,y])=>`
+<div class="line"><span>${l}</span>
+<b>${l==='Marge'?x.toFixed(1)+' % / '+y.toFixed(1)+' %':money(x)+' / '+money(y)}</b>
+</div>`).join('');
+}
+
+function renderBest(){
+let rows=salesFor($('#year').value);
+let groups=itemGroups(rows);
+$('#bestContent').className='';
+$('#bestContent').innerHTML=`
+<div class="panels">
+<div class="panel">
+<h2>Meistverkauft · Stückzahl</h2>
+${groups.slice(0,40).map((g,i)=>`
+<div class="itemrow">
+<div>
+<div class="itemname">${i+1}. ${esc(g.name)}</div>
+<div class="itemmeta">${g.variants.size>1?g.variants.size+' Schreib-/Größenvarianten zusammengefasst':''} · ${g.count} Verkaufspositionen</div>
+</div>
+<div class="itemvalue">${g.qty} Stück<small>${money(g.rev)} Umsatz</small></div>
+</div>`).join('')||'<p class="note">Keine Verkäufe.</p>'}
+</div>
+
+<div class="panel">
+<h2>Umsatzstärkste Artikel</h2>
+${[...groups].sort((a,b)=>b.rev-a.rev).slice(0,40).map((g,i)=>`
+<div class="itemrow">
+<div>
+<div class="itemname">${i+1}. ${esc(g.name)}</div>
+<div class="itemmeta">${g.variants.size} Schreibvarianten</div>
+</div>
+<div class="itemvalue">${money(g.rev)}<small>${g.qty} Stück · Gewinn ${money(g.profit)}</small></div>
+</div>`).join('')}
+</div>
+</div>`;
+}
+
+function renderSales(){
+let rows=salesFor($('#year').value)
+.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+
+$('#salesContent').className='';
+$('#salesContent').innerHTML=`
+<div class="panel">
+<h2>Verkäufe · ${new Set(rows.map(s=>s.invoiceNr).filter(Boolean)).size} Kaufvorgänge · ${sum(rows).qty} verkaufte Stück</h2>
+<div class="note" style="margin-bottom:8px">Ein Kaufvorgang kann mehrere Artikel enthalten. Die Liste darunter zeigt einzelne Verkaufspositionen.</div>
+<input id="saleSearch" placeholder="Artikel, Rechnungsnummer oder Plattform suchen…" style="width:100%;margin-bottom:8px">
+${rows.map(s=>saleCard(s)).join('')||'<div class="empty">Keine Verkäufe in diesem Jahr.</div>'}
+</div>`;
+
+$('#saleSearch').addEventListener('input',e=>{
+let q=e.target.value.toLowerCase();
+document.querySelectorAll('.sale').forEach(el=>{
+el.hidden=!el.dataset.search.includes(q);
+});
+});
+}
+
+function saleCard(s){
+let c=calc(s);
+let it=matchItem(s);
+let st=!!s.isStorno;
+
+return `<article class="sale" data-search="${esc([s.name,s.invoiceNr,s.platform,s.artnr].join(' ').toLowerCase())}">
+<div class="salehead">
+<div>
+<b>${esc(s.name||'Unbekannter Artikel')}</b>
+<div class="itemmeta">${esc(s.date||'')} · ${esc((s.platform||'').trim())} · ${esc(s.invoiceNr||'ohne Rechnungsnr.')}</div>
+</div>
+<span class="pill ${st?'cancel':''}">${st?'STORNO':'VERKAUFT'}</span>
+</div>
+<div class="salegrid">
+<div><small>Menge</small><b>${c.qty}</b></div>
+<div><small>Umsatz</small><b>${money(c.revenue)}</b></div>
+<div><small>Warengewinn</small><b>${st?'—':money(c.profit)}</b></div>
+<div><small>Einkauf/Stück</small><b>${money(n(s.buyPrice)||n(it?.preis))}</b></div>
+<div><small>Größe</small><b>${esc(it?.groesse||'—')}</b></div>
+<div><small>Rechnung</small><b>${s.invoiceImg?`<button data-invoice="${esc(s.id)}">Öffnen</button>`:'—'}</b></div>
+</div>
+</article>`;
+}
+
+function renderStock(){
+let items=DB.artikel;
+let qty=items.reduce((a,x)=>a+n(x.menge),0);
+let value=items.reduce((a,x)=>a+n(x.menge)*n(x.preis),0);
+
+$('#stockContent').className='';
+$('#stockContent').innerHTML=`
+<div class="grid">
+${kpi('Unterschiedliche Artikel',items.length,'Lagerpositionen / Artikelnummern')}
+${kpi('Gesamtstückzahl',qty,'Alle Mengen addiert')}
+${kpi('Aktueller Warenwert',money(value),'Menge × Einkaufspreis')}
+${kpi('Ø Wert pro Stück',money(qty?value/qty:0),'Durchschnittlicher EK')}
+</div>
+
+<div class="panel" style="margin-top:9px">
+<h2>Bestand nach Artikel</h2>
+${items.map(a=>`
+<div class="itemrow">
+<div>
+<div class="itemname">${esc(a.name)}</div>
+<div class="itemmeta">${esc(a.artnr)} · ${esc(a.groesse||'')} · ${esc(a.ort||'')}</div>
+</div>
+<div class="itemvalue">${n(a.menge)} Stück<small>${money(n(a.menge)*n(a.preis))} Warenwert</small></div>
+</div>`).join('')}
+</div>`;
 }
 
 function render(){
- if(!db.sales.length){
-  $('#dashboard').innerHTML='<div class="empty">Noch keine Daten geladen.</div>';
-  return;
- }
+if(!DB.artikel.length&&!DB.sales.length)return;
+renderHome();
+renderSales();
+renderBest();
+renderStock();
 
- const year=$('#yearSelect').value;
- const list=salesFor(year);
- const a=aggregate(list);
- const margin=a.revenue?100*a.profit/a.revenue:0;
-
- const items=[...new Set(list.map(s=>s.artnr))].map(artnr=>{
-  const rows=list.filter(s=>s.artnr===artnr);
-  const z=aggregate(rows);
-  return{
-   artnr,
-   name:rows[0]?.name||getItem(rows[0]||{})?.name||artnr,
-   ...z
-  };
- });
-
- const bestQty=[...items].sort((x,y)=>y.qty-x.qty);
- const bestRev=[...items].sort((x,y)=>y.revenue-x.revenue);
-
- const platforms={};
- list.forEach(s=>{
-  const p=(s.platform||'Unbekannt').trim();
-  (platforms[p]??=[]).push(s);
- });
-
- const monthNames=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
- const monthly=Array.from({length:12},(_,i)=>{
-  const rows=list.filter(s=>
-   new Date(String(s.date).slice(0,10)+'T12:00:00').getMonth()===i
-  );
-  return{m:monthNames[i],...aggregate(rows)};
- });
- const maxMonth=Math.max(1,...monthly.map(x=>x.revenue));
-
- const currentYear=year==='all'?new Date().getFullYear():Number(year);
- const currentSales=salesFor(String(currentYear));
- const curr=aggregate(currentSales);
- const elapsed=Math.max(1,new Date().getMonth()+1);
- const forecast=year==='all'?0:curr.revenue/elapsed*12;
- const target=25000;
- const remain=Math.max(0,target-curr.revenue);
- const monthlyRun=curr.revenue/elapsed;
-
- const hit=monthlyRun>0&&curr.revenue<target
-  ?new Date(currentYear,Math.ceil((target-curr.revenue)/monthlyRun)+elapsed-1,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'})
-  :curr.revenue>=target?'Bereits erreicht':'Noch nicht prognostizierbar';
-
- const compare=$('#compareSelect').value;
- const comp=compare?aggregate(salesFor(compare)):null;
-
- let html=`<div class="grid">
- ${kpi('Umsatz',money(a.revenue),`${a.orders} Verkäufe`)}
- ${kpi('Warengewinn',money(a.profit),'Verkauf minus Einkauf',a.profit>=0?'green':'red')}
- ${kpi('Marge',fmtPct(margin),'Warengewinn ÷ Umsatz',margin>=0?'green':'red')}
- ${kpi('Verkaufte Stück',a.qty,'Gesamtmenge')}
- ${kpi('Einkaufswert verkauft',money(a.cost),'Einkaufskosten der verkauften Ware')}
- ${kpi('Versandkosten',money(a.shipping),'Separat · nicht vom Gewinn abgezogen')}
- ${kpi('Gebühren',money(a.fees),'Separat · nicht vom Gewinn abgezogen')}
- ${kpi('Ø Umsatz je Verkauf',money(a.orders?a.revenue/a.orders:0),'Durchschnittlicher Erlös')}
- </div>`;
-
- html+=`<div class="two">
- <section class="section">
- <h2>Monatliche Umsatzentwicklung</h2>
- <div class="bars">
- ${monthly.map(m=>`<div class="barrow">
- <span>${m.m}</span>
- <div class="track"><div class="fill" style="width:${m.revenue/maxMonth*100}%"></div></div>
- <b style="text-align:right">${money(m.revenue)}</b>
- </div>`).join('')}
- </div>
- </section>
- <section class="section">
- <h2>Umsatzgrenze 25.000 €</h2>
- <div class="limitbox">
- <div><span class="notice">Bisheriger Umsatz ${currentYear}</span><b>${money(curr.revenue)}</b></div>
- <div><span class="notice">Noch bis 25.000 €</span><b>${money(remain)}</b></div>
- <div><span class="notice">Hochrechnung Jahr</span><b>${money(forecast)}</b></div>
- </div>
- <div class="progress"><span style="width:${Math.min(100,curr.revenue/target*100)}%"></span></div>
- <p class="notice">Bei gleichbleibendem Monatsdurchschnitt wird die 25.000-€-Marke voraussichtlich ${hit} erreicht. Dies ist eine persönliche Warnschwelle, nicht automatisch die gesetzliche Kleinunternehmergrenze.</p>
- </section>
- </div>`;
-
- html+=`<div class="two">
- <section class="section">
- <h2>Bestseller · nach Stückzahl</h2>
- ${rankTable(bestQty)}
- </section>
- <section class="section">
- <h2>Umsatzstärkste Artikel</h2>
- ${rankTable(bestRev)}
- </section>
- </div>`;
-
- html+=`<section class="section">
- <h2>Umsatz und Gewinn nach Verkaufsplattform</h2>
- <div class="tablewrap">
- <table>
- <thead><tr><th>Plattform</th><th class="num">Verkäufe</th><th class="num">Umsatz</th><th class="num">Warengewinn</th><th class="num">Marge</th></tr></thead>
- <tbody>
- ${Object.entries(platforms).map(([p,rows])=>{
-  const z=aggregate(rows);
-  return `<tr>
-  <td>${escapeHTML(p)}</td>
-  <td class="num">${z.orders}</td>
-  <td class="num">${money(z.revenue)}</td>
-  <td class="num">${money(z.profit)}</td>
-  <td class="num">${fmtPct(z.revenue?z.profit/z.revenue*100:0)}</td>
-  </tr>`;
- }).join('')}
- </tbody>
- </table>
- </div>
- </section>`;
-
- if(comp){
-  const delta=(x,y)=>y?fmtPct((x-y)/Math.abs(y)*100):'—';
-  html+=`<section class="section">
-  <h2>Jahresvergleich: ${compare} gegenüber ${year==='all'?'Gesamt':year}</h2>
-  <div class="tablewrap">
-  <table>
-  <thead><tr><th>Kennzahl</th><th class="num">${compare}</th><th class="num">${year==='all'?'Gesamt':year}</th><th class="num">Veränderung</th></tr></thead>
-  <tbody>
-  ${[['Umsatz',comp.revenue,a.revenue],['Warengewinn',comp.profit,a.profit],['Verkaufte Stück',comp.qty,a.qty],['Verkäufe',comp.orders,a.orders]].map(([n,x,y])=>`
-  <tr><td>${n}</td>
-  <td class="num">${typeof x==='number'&&n!=='Verkäufe'&&n!=='Verkaufte Stück'?money(x):x}</td>
-  <td class="num">${typeof y==='number'&&n!=='Verkäufe'&&n!=='Verkaufte Stück'?money(y):y}</td>
-  <td class="num">${delta(y,x)}</td></tr>`).join('')}
-  </tbody>
-  </table>
-  </div>
-  </section>`;
- }
-
- html+=`<section class="section">
- <h2>Verkäufe und hinterlegte Rechnungen</h2>
- <div class="tablewrap">
- <table>
- <thead><tr><th>Datum</th><th>Rechnungsnr.</th><th>Artikel</th><th>Größe</th><th>Plattform</th><th class="num">Menge</th><th class="num">Umsatz</th><th class="num">Gewinn</th><th>Rechnung</th></tr></thead>
- <tbody>
- ${[...list].sort((x,y)=>String(y.date).localeCompare(String(x.date))).map(s=>{
-  const it=getItem(s),c=calc(s);
-  return `<tr>
-  <td>${escapeHTML(s.date)}</td>
-  <td>${escapeHTML(s.invoiceNr||'—')}</td>
-  <td>${escapeHTML(s.name||'—')}</td>
-  <td>${escapeHTML(it?.groesse||'—')}</td>
-  <td>${escapeHTML((s.platform||'').trim())}</td>
-  <td class="num">${c.qty}</td>
-  <td class="num">${money(c.revenue)}</td>
-  <td class="num">${money(c.profit)}</td>
-  <td>${s.invoiceImg?`<button class="invoice" data-invoice="${escapeHTML(String(s.id))}">Öffnen</button>`:'—'}</td>
-  </tr>`;
- }).join('')}
- </tbody>
- </table>
- </div>
- <p class="notice">Die Größe wird über die Artikelnummer mit dem Lagerartikel verknüpft. Rechnungsbilder werden aus dem Feld „invoiceImg“ des Backups übernommen.</p>
- </section>`;
-
- $('#dashboard').innerHTML=html;
- $('#dataStatus').textContent=`${db.artikel.length} Artikel · ${db.sales.length} Verkäufe · ${list.length} im Filter`;
+$('#status').textContent=
+`${DB.artikel.length} Lagerpositionen · `+
+`${new Set(validSales().map(s=>s.invoiceNr).filter(Boolean)).size} Verkäufe · `+
+`${sum(validSales()).qty} verkaufte Stück · `+
+`${DB.sales.filter(x=>x.isStorno).reduce((v,s)=>v+Math.max(0,n(s.qty)),0)} stornierte Stück`;
 }
 
-function rankTable(rows){
- if(!rows.length)return '<p class="notice">Keine Verkäufe in diesem Zeitraum.</p>';
- return `<div class="tablewrap">
- <table>
- <thead><tr><th>#</th><th>Artikel</th><th class="num">Stück</th><th class="num">Umsatz</th><th class="num">Gewinn</th></tr></thead>
- <tbody>
- ${rows.slice(0,10).map((x,i)=>`<tr>
- <td class="rank">${i+1}</td>
- <td>${escapeHTML(x.name)}</td>
- <td class="num">${x.qty}</td>
- <td class="num">${money(x.revenue)}</td>
- <td class="num">${money(x.profit)}</td>
- </tr>`).join('')}
- </tbody>
- </table>
- </div>`;
-}
-
-function openInvoice(id){
- const s=db.sales.find(x=>String(x.id)===String(id));
- if(!s?.invoiceImg)return;
- activeInvoice=s;
- $('#invoiceTitle').textContent=`Rechnung · ${s.invoiceNr||s.name||''}`;
- const src=s.invoiceImg;
- $('#invoiceBody').innerHTML=src.startsWith('data:')
-  ?`<img src="${src}" alt="Hinterlegte Rechnung">`
-  :`<p class="notice">Das Rechnungsformat konnte nicht als Bild dargestellt werden.</p>`;
- $('#invoiceModal').classList.add('open');
-}
-
-$('#importBtn').onclick=()=>$('#fileInput').click();
-
-$('#fileInput').onchange=async e=>{
- const f=e.target.files[0];
- if(!f)return;
- try{
-  const raw=JSON.parse(await f.text());
-  normalize(raw);
-  fillYears();
-  render();
-  alert('Backup erfolgreich geladen. Die Originaldatei wurde nicht verändert.');
- }catch(err){
-  alert('Import fehlgeschlagen: '+err.message);
- }
- e.target.value='';
+document.querySelectorAll('[data-page]').forEach(b=>{
+b.onclick=()=>{
+document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===b));
+document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));
 };
-
-$('#yearSelect').onchange=render;
-$('#compareSelect').onchange=render;
-
-$('#dashboard').addEventListener('click',e=>{
- const b=e.target.closest('[data-invoice]');
- if(b)openInvoice(b.dataset.invoice);
 });
 
-$('#closeInvoice').onclick=()=>$('#invoiceModal').classList.remove('open');
+$('#loadBtn').onclick=()=>$('#file').click();
 
-$('#invoiceModal').addEventListener('click',e=>{
- if(e.target.id==='invoiceModal')$('#invoiceModal').classList.remove('open');
-});
-
-$('#downloadInvoice').onclick=()=>{
- if(!activeInvoice?.invoiceImg)return;
- const a=document.createElement('a');
- a.href=activeInvoice.invoiceImg;
- a.download=`Rechnung_${activeInvoice.invoiceNr||activeInvoice.id}.jpg`;
- a.click();
+$('#file').onchange=async e=>{
+let f=e.target.files[0];
+if(!f)return;
+try{
+let d=JSON.parse(await f.text());
+if(!Array.isArray(d.artikel)||!Array.isArray(d.sales))
+throw Error('Die Datei enthält keine Bereiche artikel und sales.');
+DB=d;
+fillYears();
+render();
+alert('Backup geladen. Die Lager-App wurde nicht verändert.');
+}catch(err){
+alert('Importfehler: '+err.message);
+}
+e.target.value='';
 };
 
-$('#exportBtn').onclick=()=>{
- if(!db.sales.length){
-  alert('Bitte zuerst ein JSON-Backup laden.');
-  return;
- }
- const blob=new Blob([JSON.stringify(db)],{type:'application/json'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;
- a.download='OneByOneFashion_Analyse_Daten.json';
- a.click();
- URL.revokeObjectURL(url);
+$('#year').onchange=render;
+$('#compare').onchange=render;
+
+document.addEventListener('click',e=>{
+let b=e.target.closest('[data-invoice]');
+if(!b)return;
+let s=DB.sales.find(x=>String(x.id)===String(b.dataset.invoice));
+if(!s?.invoiceImg)return;
+
+invoiceData=s.invoiceImg;
+$('#modalTitle').textContent='Rechnung · '+(s.invoiceNr||s.name||'');
+$('#modalBody').innerHTML=invoiceData.startsWith('data:image')
+?`<img src="${invoiceData}" alt="Rechnung">`
+:'<p class="note">Dieses Rechnungsformat kann nicht als Bild angezeigt werden.</p>';
+$('#modal').classList.add('open');
+});
+
+$('#back').onclick=()=>$('#modal').classList.remove('open');
+$('#modal').onclick=e=>{
+if(e.target.id==='modal')$('#modal').classList.remove('open');
+};
+
+$('#download').onclick=()=>{
+if(!invoiceData)return;
+let a=document.createElement('a');
+a.href=invoiceData;
+a.download='Rechnung_'+(Date.now())+'.jpg';
+a.click();
+};
+
+$('#saveBtn').onclick=()=>{
+let blob=new Blob([JSON.stringify(DB)],{type:'application/json'});
+let u=URL.createObjectURL(blob);
+let a=document.createElement('a');
+a.href=u;
+a.download='OneByOneFashion_Analyse_Backup.json';
+a.click();
+URL.revokeObjectURL(u);
 };
 </script>
 </body>
