@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="de">
 <head>
@@ -740,7 +741,7 @@ Noch keine Lagerdaten geladen.
 <p class="note">Wähle das Jahr aus und lade die dazugehörige JSON-Sicherung deiner Lager-App hoch. Ein erneuter Upload ersetzt ausschließlich das Backup dieses Jahres. Alle anderen Jahre bleiben erhalten.</p>
 <div class="note">Die Jahresbuttons werden automatisch erweitert. Angezeigt werden mindestens die Jahre 2024 bis 2035.</div>
 <div id="yearBackupGrid" class="yearGrid"></div>
-<input class="file" id="sharedYearFile" type="file">
+<input class="file" id="sharedYearFile" type="file" accept=".json,application/json">
 <div class="storageInfo" id="backupPageStatus">Noch keine Jahres-Backups geladen.</div>
 </div>
 </section>
@@ -753,15 +754,15 @@ Noch keine Lagerdaten geladen.
 <div class="downloadGrid">
 <div class="downloadAction">
 <h3>Gesamtes Analyse-Backup</h3>
-<p>Exportiert alle gespeicherten Jahres-Backups einschließlich Lagerdaten und Verkaufsdaten.</p>
+<p>Exportiert alle gespeicherten Jahres-Backups einschließlich Lagerdaten, Verkaufsdaten, Artikelbilder und Rechnungsdaten.</p>
 <button type="button" class="primary" id="saveBtn">Gesamt-Backup herunterladen</button>
 </div>
 
 <div class="downloadAction">
 <h3>Gesamt-Backup laden</h3>
-<p>Stellt eine zuvor gespeicherte vollständige Analyse-Sicherung wieder her.</p>
+<p>Lädt eine vollständige JSON-Sicherung. Die bisher gespeicherten Analysedaten werden vollständig ersetzt.</p>
 <button type="button" id="loadFullBackupBtn">Gesamt-Backup auswählen</button>
-<input class="file" id="fullBackupFile" type="file">
+<input class="file" id="fullBackupFile" type="file" accept=".json,application/json">
 </div>
 
 <div class="downloadAction">
@@ -1030,6 +1031,29 @@ String(a.artnr)===String(s.artnr)
 
 function validSales(){
 return DB.sales.filter(s=>!s.isStorno);
+}
+
+/* Verkäufe werden nach Rechnungsnummer gezählt.
+   Positionen ohne Rechnungsnummer werden einzeln berücksichtigt. */
+function countSalesTransactions(rows){
+let keys=new Set();
+
+for(const s of rows){
+let invoice=String(s.invoiceNr||'').trim();
+
+if(invoice){
+keys.add('invoice:'+invoice);
+}else{
+keys.add('row:'+saleKey(s));
+}
+}
+
+return keys.size;
+}
+
+/* Stornierungen werden als Vorgänge gezählt, nicht als Stückzahl. */
+function countStornierungen(rows){
+return rows.filter(s=>!!s.isStorno).length;
 }
 
 function inYear(s,y){
@@ -1495,13 +1519,9 @@ let stornoRows=DB.sales.filter(s=>
 s.isStorno&&(y==='all'||(s._analysisYear||dateYear(s.date))===+y)
 );
 
-let stornos=stornoRows.reduce(
-(v,s)=>v+Math.max(0,n(s.qty)),0
-);
+let stornos=countStornierungen(stornoRows);
 
-let uniqueInvoices=new Set(
-rows.map(s=>s.invoiceNr).filter(Boolean)
-).size;
+let uniqueInvoices=countSalesTransactions(rows);
 
 let current=DB.sales.filter(s=>
 !s.isStorno&&dateYear(s.date)===new Date().getFullYear()
@@ -1536,15 +1556,15 @@ $('#homeContent').className='';
 
 $('#homeContent').innerHTML=`
 <div class="grid">
-${kpi('Umsatz',money(t.rev),`${rows.length} Verkaufspositionen`)}
+${kpi('Umsatz',money(t.rev),`${uniqueInvoices} Verkäufe`)}
 ${kpi('Gewinn nach Kosten',money(t.netProfit),'Warengewinn minus Versand und Gebühren',t.netProfit>=0?'green':'red')}
 ${kpi('Marge',margin(t).toFixed(1).replace('.',',')+' %','Warengewinn / Umsatz')}
-${kpi('Verkäufe',uniqueInvoices,'Eindeutige Rechnungsnummern')}
-${kpi('Verkaufte Stück',t.qty,'Mengen aus gültigen Verkäufen')}
+${kpi('Verkäufe',uniqueInvoices,'Anzahl der Kaufvorgänge')}
+${kpi('Verkaufte Artikel',t.qty,'Stück aus gültigen Verkäufen')}
 ${kpi('Artikel im Lager',items.length,'Unterschiedliche Lagerpositionen')}
 ${kpi('Bestandsmenge',stockUnits,'Alle Stück zusammen')}
 ${kpi('Aktueller Warenwert',money(stockValue),'Menge × Einkaufspreis')}
-${kpi('Stornierte Stück',stornos,'Nicht im Umsatz / Gewinn enthalten','red')}
+${kpi('Stornierungen',stornos,'Anzahl der stornierten Vorgänge','red')}
 </div>
 
 <div class="panels">
@@ -1716,7 +1736,7 @@ $('#salesContent').className='';
 
 $('#salesContent').innerHTML=`
 <div class="panel">
-<h2>Verkäufe · ${new Set(rows.map(s=>s.invoiceNr).filter(Boolean)).size} Kaufvorgänge · ${sum(rows).qty} verkaufte Stück</h2>
+<h2>Verkäufe · ${countSalesTransactions(rows)} Verkäufe · ${sum(rows).qty} verkaufte Artikel</h2>
 <div class="note" style="margin-bottom:8px">Ein Kaufvorgang kann mehrere Artikel enthalten. Die Suche wirkt nur auf der Seite Verkäufe (Texte, Zahlen, Beträge, Größen, Rechnungsnr. usw.).</div>
 <input id="saleSearch" type="search" placeholder="Nur in Verkäufen suchen: Artikel, Zahlen, Beträge, Größe, Rechnungsnr. …" style="width:100%;margin-bottom:8px">
 <div id="saleList">
@@ -1964,11 +1984,16 @@ renderBest();
 renderStock();
 renderCompare();
 
+let valid=validSales();
+let soldUnits=sum(valid).qty;
+let saleCount=countSalesTransactions(valid);
+let stornoCount=countStornierungen(DB.sales);
+
 $('#status').textContent=
 `${DB.artikel.length} Lagerpositionen · `+
-`${new Set(validSales().map(s=>s.invoiceNr).filter(Boolean)).size} Verkäufe · `+
-`${sum(validSales()).qty} verkaufte Stück · `+
-`${DB.sales.filter(x=>x.isStorno).reduce((v,s)=>v+Math.max(0,n(s.qty)),0)} stornierte Stück`;
+`${saleCount} Verkäufe · `+
+`${soldUnits} verkaufte Artikel · `+
+`${stornoCount} Stornierungen`;
 }
 
 function showPage(page){
@@ -2031,7 +2056,7 @@ Array.isArray(container?.articles)?container.articles:
 null;
 
 let sales=Array.isArray(data.sales)?data.sales:
-Array.isArray(data.verkaeufe)?data.sales:
+Array.isArray(data.verkaeufe)?data.verkaeufe:
 Array.isArray(data.verkäufe)?data.verkäufe:
 Array.isArray(container?.sales)?container.sales:
 Array.isArray(container?.verkaeufe)?container.verkaeufe:
@@ -2144,38 +2169,107 @@ sales:backup.sales||[]
 };
 
 downloadBlob(
-JSON.stringify(data,null,2),
+JSON.stringify(data),
 'OneByOneFashion_Backup_'+year+'.json',
 'application/json'
 );
 }
 
+/* Gesamt-JSON-Import:
+   Die bisherige Datenbank wird erst nach erfolgreicher Prüfung ersetzt. */
 async function importFullBackup(file){
 if(!file)return;
 
+if(!confirm(
+'ACHTUNG: Das Laden dieser JSON-Datei ersetzt ALLE bisher gespeicherten Daten der Analyse-App.\n\n'+
+'Deine bisherigen Jahres-Backups und Verkaufsdaten werden überschrieben.\n\n'+
+'Möchtest du fortfahren?'
+)){
+return;
+}
+
+if(uploadBusy)return;
+uploadBusy=true;
+
 try{
+$('#storageStatus').textContent='JSON-Datei wird eingelesen und geprüft …';
+
 let raw=await readFileAsText(file);
 let data=JSON.parse(String(raw||'').replace(/^\uFEFF/,'').trim());
 
-if(!data||typeof data!=='object'){
-throw new Error('Die Datei ist kein gültiges Backup.');
+if(!data||typeof data!=='object'||Array.isArray(data)){
+throw new Error('Die Datei ist kein gültiges JSON-Gesamtbackup.');
 }
 
-if(data.yearBackups&&typeof data.yearBackups==='object'){
-if(!Array.isArray(data.artikel)||!Array.isArray(data.sales)){
-throw new Error('Das Gesamt-Backup ist unvollständig.');
-}
-DB=data;
-rebuildFromYearBackups();
-}else if(Array.isArray(data.artikel)&&Array.isArray(data.sales)){
-DB={
+let newDB;
+
+if(
+data.yearBackups&&
+typeof data.yearBackups==='object'&&
+!Array.isArray(data.yearBackups)&&
+Array.isArray(data.artikel)&&
+Array.isArray(data.sales)
+){
+newDB={
+...data,
+artikel:data.artikel,
+sales:data.sales,
+yearBackups:data.yearBackups
+};
+
+}else if(
+Array.isArray(data.artikel)&&
+Array.isArray(data.sales)
+){
+newDB={
 artikel:data.artikel,
 sales:data.sales,
 yearBackups:{}
 };
-migrateLegacyData();
+
 }else{
-throw new Error('Die Datei enthält keine gültigen Backup-Daten.');
+let container=data.data||data.db||data.backup||data;
+
+let articles=Array.isArray(container.artikel)
+?container.artikel
+:Array.isArray(container.articles)
+?container.articles
+:null;
+
+let sales=Array.isArray(container.sales)
+?container.sales
+:Array.isArray(container.verkaeufe)
+?container.verkaeufe
+:Array.isArray(container.verkäufe)
+?container.verkäufe
+:null;
+
+if(!articles||!sales){
+throw new Error('Die JSON-Datei enthält keine gültigen Bereiche „artikel“ und „sales“.');
+}
+
+newDB={
+artikel:articles,
+sales:sales,
+yearBackups:{}
+};
+}
+
+if(!Array.isArray(newDB.artikel)||!Array.isArray(newDB.sales)){
+throw new Error('Die Artikel- oder Verkaufsliste ist ungültig.');
+}
+
+/* Erst nach erfolgreicher Prüfung die bisherige Datenbank ersetzen. */
+DB=newDB;
+
+if(!DB.yearBackups||typeof DB.yearBackups!=='object'){
+DB.yearBackups={};
+}
+
+if(Object.keys(DB.yearBackups).length){
+rebuildFromYearBackups();
+}else{
+migrateLegacyData();
 }
 
 fillYears();
@@ -2185,16 +2279,28 @@ renderDownloadYearCards();
 
 let saved=await saveDatabase();
 
+let valid=validSales();
+let saleCount=countSalesTransactions(valid);
+let soldUnits=sum(valid).qty;
+let stornoCount=countStornierungen(DB.sales);
+
 alert(
-'Gesamt-Backup wurde geladen.\n\n'+
-'Gespeicherte Jahres-Backups: '+Object.keys(DB.yearBackups||{}).length+'\n'+
-'Verkaufspositionen: '+DB.sales.length+'\n'+
-'Lagerpositionen: '+DB.artikel.length+'\n\n'+
-(saved?'Die Daten wurden lokal gespeichert.':'Achtung: Die lokale Speicherung ist fehlgeschlagen.')
+'Gesamt-Backup wurde erfolgreich geladen.\n\n'+
+'Verkaufte Artikel: '+soldUnits+'\n'+
+'Verkäufe: '+saleCount+'\n'+
+'Stornierungen: '+stornoCount+'\n'+
+'Lagerpositionen: '+DB.artikel.length+'\n'+
+'Jahres-Backups: '+Object.keys(DB.yearBackups||{}).length+'\n\n'+
+(saved
+?'Alle Daten wurden lokal gespeichert.'
+:'ACHTUNG: Die lokale Speicherung ist fehlgeschlagen. Bitte exportiere die Daten erneut und prüfe den Gerätespeicher.')
 );
 
 }catch(err){
-alert('Das Gesamt-Backup konnte nicht geladen werden:\n'+err.message);
+alert('Das Gesamt-Backup konnte nicht geladen werden:\n\n'+err.message);
+$('#storageStatus').textContent='Import fehlgeschlagen: '+err.message;
+}finally{
+uploadBusy=false;
 }
 }
 
@@ -2354,8 +2460,8 @@ let blob=await response.blob();
 
 let extension='jpg';
 if(blob.type==='image/png')extension='png';
-else if(blob.type==='image/webp')extension='webp';
-else if(blob.type==='application/pdf')extension='pdf';
+if(blob.type==='image/webp')extension='webp';
+if(blob.type==='application/pdf')extension='pdf';
 
 let file=new File(
 [blob],
@@ -2380,18 +2486,36 @@ alert('Das Teilen der Rechnung war nicht möglich. Bitte versuche es erneut.');
 }
 };
 
-$('#saveBtn').onclick=()=>{
+/* Gesamt-JSON-Export mit sämtlichen gespeicherten Daten. */
+$('#saveBtn').onclick=async()=>{
+if(!DB||!Array.isArray(DB.artikel)||!Array.isArray(DB.sales)){
+alert('Es sind keine gültigen Analysedaten zum Speichern vorhanden.');
+return;
+}
+
+$('#storageStatus').textContent='Gesamt-Backup wird vorbereitet …';
+
 let backupData={
 ...DB,
 exportedAt:new Date().toISOString(),
-appName:'OneByOneFashion Analyse'
+appName:'OneByOneFashion Analyse',
+backupVersion:2
 };
 
+try{
+let json=JSON.stringify(backupData);
+
 downloadBlob(
-JSON.stringify(backupData,null,2),
-'OneByOneFashion_Analyse_Gesamtbackup.json',
-'application/json'
+json,
+'OneByOneFashion_Analyse_Gesamtbackup_'+new Date().toISOString().slice(0,10)+'.json',
+'application/json;charset=utf-8'
 );
+
+$('#storageStatus').textContent='Gesamt-JSON-Backup wurde erstellt.';
+}catch(err){
+alert('Das JSON-Backup konnte nicht erstellt werden:\n\n'+err.message);
+$('#storageStatus').textContent='JSON-Export fehlgeschlagen.';
+}
 };
 
 $('#loadFullBackupBtn').onclick=()=>{
