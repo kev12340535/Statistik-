@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="de">
 <head>
@@ -73,8 +74,6 @@ gap:6px;
 flex-wrap:wrap;
 align-items:center;
 }
-
-/* BUTTON-DESIGN */
 
 button,select,input{
 font:inherit;
@@ -696,14 +695,12 @@ display:none!important;
 </section>
 
 <section class="page active" id="home">
-
 <section class="panel" id="comparePanel" style="margin-bottom:10px;display:none">
 <h2>Jahresvergleich</h2>
 <div class="note">Wähle mindestens zwei Jahre aus. Du kannst auch drei oder mehr Jahre gleichzeitig vergleichen.</div>
 <div id="compareYears" class="comparePicker"></div>
 <div id="compareResult" style="margin-top:10px"></div>
 </section>
-
 <div id="homeContent" class="empty">
 Bitte ein Jahres-Backup aus deiner Lager-App laden.
 </div>
@@ -743,7 +740,6 @@ Noch keine Lagerdaten geladen.
 <p class="note">Hier kannst du ein Gesamt-Backup oder einzelne Jahres-Backups sichern und wieder laden.</p>
 
 <div class="downloadGrid">
-
 <div class="downloadAction">
 <h3>Gesamtes Analyse-Backup</h3>
 <p>Exportiert alle gespeicherten Jahres-Backups einschließlich Lagerdaten und Verkaufsdaten.</p>
@@ -780,7 +776,6 @@ Noch keine Lagerdaten geladen.
 <p>Erstellt eine druckbare Inventurliste aus dem aktuell gespeicherten Lagerbestand.</p>
 <button id="inventoryPdfDownload" class="primary">Inventur-PDF erstellen</button>
 </div>
-
 </div>
 
 <div class="panel" style="margin-top:12px">
@@ -1780,15 +1775,7 @@ if(match)visible++;
 
 $('#stockNoResults').hidden=visible!==0||rows.length===0;
 });
-
-/* Ende der getrennten Lager-Suche */
 }
-
-/*
-Inventur-PDF:
-Die Druckfunktion wird direkt aus dem geöffneten Fenster aufgerufen.
-Zusätzlich wird das Fenster vor dem Druck fokussiert.
-*/
 
 function createInventoryPDF(){
 let items=articlesForYear($('#year').value);
@@ -1901,11 +1888,13 @@ body{padding:0}
 function printInventory(){
 try{
 window.focus();
+setTimeout(function(){
 if(typeof window.print==='function'){
 window.print();
 }else{
 alert('Die Druckfunktion wird von diesem Browser nicht unterstützt.');
 }
+},300);
 }catch(error){
 alert('Drucken ist nicht möglich: '+error.message);
 }
@@ -1916,11 +1905,8 @@ alert('Drucken ist nicht möglich: '+error.message);
 `);
 win.document.close();
 
-/* Das neue Dokument vollständig laden lassen und fokussieren. */
 win.onload=()=>{
-try{
-win.focus();
-}catch(error){}
+try{win.focus();}catch(error){}
 };
 }
 
@@ -1969,19 +1955,40 @@ document.querySelectorAll('[data-page]').forEach(b=>{
 b.onclick=()=>showPage(b.dataset.page);
 });
 
+/* JSON-Datei robust einlesen */
 async function importYearBackup(year,file){
 if(!file)return;
 
 $('#backupPageStatus').textContent='Backup für '+year+' wird eingelesen …';
 
 try{
-let data=JSON.parse(await file.text());
+let textContent=await file.text();
+let data=JSON.parse(textContent.replace(/^\uFEFF/,''));
 
-if(!Array.isArray(data.artikel)||!Array.isArray(data.sales)){
-throw new Error('Die Datei enthält keine gültigen Bereiche artikel und sales.');
+if(!data||typeof data!=='object'){
+throw new Error('Die ausgewählte Datei enthält keine gültigen JSON-Daten.');
 }
 
-storeYearBackup(year,data);
+/* Unterstützt die normale Lager-App-Sicherung und die Analyse-Sicherung. */
+let articles=Array.isArray(data.artikel)?data.artikel:
+Array.isArray(data.articles)?data.articles:
+null;
+
+let sales=Array.isArray(data.sales)?data.sales:
+Array.isArray(data.verkaeufe)?data.verkaeufe:
+Array.isArray(data.verkäufe)?data.verkäufe:
+null;
+
+if(!articles||!sales){
+throw new Error(
+'Die Datei wurde geöffnet, enthält aber nicht die erwarteten Datenfelder „artikel“ und „sales“. Bitte wähle eine JSON-Sicherung deiner Lager-App.'
+);
+}
+
+storeYearBackup(year,{
+artikel:articles,
+sales:sales
+});
 
 fillYears();
 render();
@@ -1991,19 +1998,24 @@ renderDownloadYearCards();
 let saved=await saveDatabase();
 
 alert(
-'Backup für '+year+' wurde gespeichert.\n\n'+
-'Verkaufspositionen: '+data.sales.length+'\n'+
-'Lagerpositionen: '+data.artikel.length+'\n\n'+
+'Backup für '+year+' wurde erfolgreich eingelesen.\n\n'+
+'Verkaufspositionen: '+sales.length+'\n'+
+'Lagerpositionen: '+articles.length+'\n\n'+
 'Alle anderen Jahres-Backups bleiben erhalten.\n\n'+
 (saved?'Daten wurden lokal gespeichert.':'Achtung: Lokale Speicherung fehlgeschlagen.')
 );
 
 }catch(err){
-alert('Importfehler: '+err.message);
+alert('Importfehler für '+year+':\n\n'+err.message);
 $('#backupPageStatus').textContent='Import fehlgeschlagen: '+err.message;
 }
 }
 
+/*
+Wichtig für iPhone:
+Der Dateiauswahldialog wird unmittelbar durch den Button-Klick geöffnet.
+Der Datei-Input wird nicht erst nach einem asynchronen Vorgang ausgelöst.
+*/
 $('#yearBackupGrid').addEventListener('click',e=>{
 let button=e.target.closest('[data-upload-year]');
 if(!button)return;
@@ -2011,15 +2023,27 @@ if(!button)return;
 let year=button.dataset.uploadYear;
 let input=$('#yearFile'+year);
 
+if(!input){
+alert('Der Datei-Upload für '+year+' konnte nicht vorbereitet werden. Bitte öffne den Bereich erneut.');
+return;
+}
+
+input.value='';
+input.click();
+});
+
+/* Dateiänderungen zentral erkennen */
+$('#yearBackupGrid').addEventListener('change',async e=>{
+let input=e.target.closest('input[type="file"][id^="yearFile"]');
 if(!input)return;
 
-input.onchange=async()=>{
-let file=input.files?.[0];
-if(file)await importYearBackup(year,file);
-input.value='';
-};
+let file=input.files&&input.files[0];
+if(!file)return;
 
-input.click();
+let year=input.id.replace('yearFile','');
+
+await importYearBackup(year,file);
+input.value='';
 });
 
 function downloadBlob(content,fileName,type){
@@ -2060,7 +2084,7 @@ async function importFullBackup(file){
 if(!file)return;
 
 try{
-let data=JSON.parse(await file.text());
+let data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
 
 if(!data||typeof data!=='object'){
 throw new Error('Die Datei ist kein gültiges Backup.');
@@ -2259,8 +2283,6 @@ $('#modal').classList.remove('open');
 invoiceData=null;
 }
 };
-
-/* Der separate Rechnungs-Download-Button wurde entfernt. */
 
 $('#shareInvoice').onclick=async()=>{
 if(!invoiceData)return;
