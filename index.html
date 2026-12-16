@@ -1676,6 +1676,26 @@ ${brands.slice(0,10).map((g,i)=>`
 `;
 }
 
+/* NEU: Hilfsfunktionen für die getrennten Suchen */
+function searchText(value){
+if(value===null||value===undefined)return '';
+if(typeof value==='object'){
+if(Array.isArray(value)){
+return value.map(searchText).join(' ');
+}
+return Object.values(value).map(searchText).join(' ');
+}
+return String(value);
+}
+
+function normalizeSearch(value){
+return String(value??'')
+.toLocaleLowerCase('de-DE')
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g,'')
+.trim();
+}
+
 function renderSales(){
 let rows=salesFor($('#year').value)
 .sort((a,b)=>{
@@ -1690,16 +1710,24 @@ $('#salesContent').innerHTML=`
 <div class="panel">
 <h2>Verkäufe · ${new Set(rows.map(s=>s.invoiceNr).filter(Boolean)).size} Kaufvorgänge · ${sum(rows).qty} verkaufte Stück</h2>
 <div class="note" style="margin-bottom:8px">Ein Kaufvorgang kann mehrere Artikel enthalten. Die Liste zeigt einzelne Verkaufspositionen.</div>
-<input id="saleSearch" placeholder="Artikel, Rechnungsnummer oder Plattform suchen…" style="width:100%;margin-bottom:8px">
+<input id="saleSearch" type="search" placeholder="Artikel, Artikelnummer, Rechnungsnummer, Plattform usw. suchen…" style="width:100%;margin-bottom:8px">
 ${rows.map(s=>saleCard(s)).join('')||'<div class="empty">Keine Verkäufe in diesem Jahr.</div>'}
+<div class="empty" id="salesNoResults" hidden>Keine passenden Verkäufe gefunden.</div>
 </div>
 `;
 
 $('#saleSearch').addEventListener('input',e=>{
-let q=e.target.value.toLowerCase();
-document.querySelectorAll('.sale').forEach(el=>{
-el.hidden=!el.dataset.search.includes(q);
+let q=normalizeSearch(e.target.value);
+let cards=document.querySelectorAll('#salesContent .sale');
+let visible=0;
+
+cards.forEach(el=>{
+let match=normalizeSearch(el.dataset.search||'').includes(q);
+el.hidden=!match;
+if(match)visible++;
 });
+
+$('#salesNoResults').hidden=visible!==0||cards.length===0;
 });
 }
 
@@ -1708,8 +1736,13 @@ let c=calc(s);
 let it=matchItem(s);
 let st=!!s.isStorno;
 
+/* Verkaufsdaten und zugehörigen Lagerartikel vollständig durchsuchbar machen */
+let searchData=normalizeSearch(
+searchText(s)+' '+searchText(it||{})
+);
+
 return `
-<article class="sale" data-search="${esc([s.name,s.invoiceNr,s.platform,s.artnr].join(' ').toLowerCase())}">
+<article class="sale" data-search="${esc(searchData)}">
 <div class="salehead">
 <div>
 <b>${esc(s.name||'Unbekannter Artikel')}</b>
@@ -1746,8 +1779,9 @@ ${kpi('Ø Wert pro Stück',money(qty?value/qty:0),'Durchschnittlicher EK')}
 
 <div class="panel" style="margin-top:9px">
 <h2>Bestand nach Artikel</h2>
+<input id="stockSearch" type="search" placeholder="Artikelname, Artikelnummer, Größe, Lagerort usw. suchen…" style="width:100%;margin-bottom:8px">
 ${items.map(a=>`
-<div class="itemrow">
+<div class="itemrow" data-search="${esc(normalizeSearch(searchText(a)))}">
 <div>
 <div class="itemname">${esc(a.name)}</div>
 <div class="itemmeta">${esc(a.artnr)} · ${esc(a.groesse||'')} · ${esc(a.ort||'')}</div>
@@ -1755,7 +1789,22 @@ ${items.map(a=>`
 <div class="itemvalue">${n(a.menge)} Stück<small>${money(n(a.menge)*n(a.preis))} Warenwert</small></div>
 </div>
 `).join('')||'<div class="empty">Für dieses Jahr sind keine Lagerdaten vorhanden.</div>'}
+<div class="empty" id="stockNoResults" hidden>Keine passenden Lagerartikel gefunden.</div>
 </div>`;
+
+$('#stockSearch').addEventListener('input',e=>{
+let q=normalizeSearch(e.target.value);
+let rows=document.querySelectorAll('#stockContent .itemrow');
+let visible=0;
+
+rows.forEach(el=>{
+let match=normalizeSearch(el.dataset.search||'').includes(q);
+el.hidden=!match;
+if(match)visible++;
+});
+
+$('#stockNoResults').hidden=visible!==0||rows.length===0;
+});
 }
 
 function createInventoryPDF(){
