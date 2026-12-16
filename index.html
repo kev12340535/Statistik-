@@ -196,14 +196,8 @@ font-size:12px;
 }
 
 .line:last-child{border:0}
-
 .line span:first-child{color:var(--muted)}
 .line b{text-align:right}
-
-.table{
-display:grid;
-gap:6px;
-}
 
 .itemrow{
 display:grid;
@@ -250,7 +244,7 @@ gap:8px;
 
 .month{
 display:grid;
-grid-template-columns:32px 1fr auto;
+grid-template-columns:32px minmax(0,1fr) auto;
 gap:7px;
 align-items:center;
 font-size:11px;
@@ -330,6 +324,7 @@ border-radius:20px;
 padding:3px 7px;
 background:#263545;
 color:var(--muted);
+white-space:nowrap;
 }
 
 .pill.cancel{
@@ -394,6 +389,69 @@ height:auto;
 margin:auto;
 }
 
+.comparePicker{
+display:flex;
+flex-wrap:wrap;
+gap:7px;
+margin-top:9px;
+}
+
+.compareOption{
+display:flex;
+align-items:center;
+gap:5px;
+background:var(--panel2);
+border:1px solid var(--line);
+padding:7px 9px;
+border-radius:8px;
+font-size:11px;
+}
+
+.compareOption input{
+width:16px;
+height:16px;
+margin:0;
+accent-color:var(--green);
+}
+
+.compareTable{
+display:grid;
+gap:0;
+overflow:hidden;
+}
+
+.compareRow{
+display:grid;
+grid-template-columns:minmax(100px,1.2fr) repeat(var(--compare-count),minmax(75px,1fr));
+gap:5px;
+padding:8px 4px;
+border-bottom:1px solid var(--line);
+align-items:center;
+font-size:11px;
+}
+
+.compareRow:first-child{
+font-weight:750;
+color:var(--green);
+}
+
+.compareCell{
+min-width:0;
+overflow-wrap:anywhere;
+text-align:right;
+}
+
+.compareCell:first-child{
+text-align:left;
+color:var(--muted);
+}
+
+.storageInfo{
+font-size:10px;
+color:var(--muted);
+margin-top:5px;
+}
+
 @media(max-width:650px){
 .app{padding:9px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -403,6 +461,10 @@ margin:auto;
 .brand{font-size:16px}
 .nav button{font-size:11px}
 .salegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.compareRow{
+grid-template-columns:minmax(85px,1fr) repeat(var(--compare-count),minmax(65px,1fr));
+font-size:10px;
+}
 }
 
 @media print{
@@ -418,9 +480,7 @@ padding:0!important;
 font-size:10px;
 }
 
-body *{
-visibility:hidden!important;
-}
+body *{visibility:hidden!important}
 
 #printArea,#printArea *{
 visibility:visible!important;
@@ -447,13 +507,8 @@ text-align:left;
 color:#111!important;
 }
 
-#printArea th{
-background:#e8e8e8!important;
-}
-
-#printArea h1,#printArea p{
-color:#111!important;
-}
+#printArea th{background:#e8e8e8!important}
+#printArea h1,#printArea p{color:#111!important}
 }
 </style>
 </head>
@@ -470,7 +525,7 @@ color:#111!important;
 <div class="actions">
 <button class="primary" id="loadBtn">JSON laden</button>
 <button id="saveBtn">Daten exportieren</button>
-<input class="file" id="file" type="file" accept=".json,application/json">
+<input class="file" id="file" type="file" accept=".json,application/json" multiple>
 </div>
 </header>
 
@@ -482,17 +537,20 @@ color:#111!important;
 </nav>
 
 <section class="filters">
-<label>Jahr&nbsp;</label>
+<label>Auswertung Jahr&nbsp;</label>
 <select id="year">
 <option value="all">Alle Jahre</option>
 </select>
 
-<label>Vergleich&nbsp;</label>
-<select id="compare">
-<option value="">Aus</option>
-</select>
-
 <span class="note" id="status">Noch kein Backup geladen</span>
+<div class="storageInfo" id="storageStatus">Daten werden lokal gespeichert.</div>
+</section>
+
+<section class="panel" id="comparePanel" style="margin-bottom:10px;display:none">
+<h2>Jahresvergleich</h2>
+<div class="note">Wähle mindestens zwei Jahre aus. Du kannst auch drei oder mehr Jahre gleichzeitig vergleichen.</div>
+<div id="compareYears" class="comparePicker"></div>
+<div id="compareResult" style="margin-top:10px"></div>
 </section>
 
 <section class="page active" id="home">
@@ -525,24 +583,21 @@ Versandkosten und Gebühren werden getrennt gezeigt.
 Der Gewinn nach Zusatzkosten wird zusätzlich ausgewiesen.
 Der Auszahlungsbetrag wird – soweit die Sicherung entsprechende Daten enthält – separat berechnet.
 Die 24.000-€-Warnung ist eine vorsichtige persönliche Warnschwelle, keine steuerliche Rechtsauskunft.
+Die Jahresauswertung berücksichtigt alle importierten Verkaufsdaten. Der angezeigte Lagerbestand stammt aus dem zuletzt importierten Backup.
 </div>
 
 </main>
 
 <div class="modal" id="modal">
 <div class="modalbox">
-
 <div class="modalhead">
 <b id="modalTitle">Rechnung</b>
-
 <div class="actions">
 <button id="download">Herunterladen</button>
 <button id="back">Zurück</button>
 </div>
 </div>
-
 <div id="modalBody" class="modalbody"></div>
-
 </div>
 </div>
 
@@ -557,18 +612,132 @@ currency:'EUR'
 }).format(Number(n)||0);
 
 const n=v=>{
+if(typeof v==='string'){
+v=v.replace(/\./g,'').replace(',','.');
+}
 let x=Number(v);
 return Number.isFinite(x)?x:0;
 };
 
 let DB={artikel:[],sales:[]};
 let invoiceData=null;
+let invoiceFileName='Rechnung';
 
-const yearOf=v=>{
-if(!v)return null;
-let m=String(v).match(/(20\d{2})/);
-return m?+m[1]:null;
+const DB_NAME='OneByOneFashionAnalyse';
+const DB_VERSION=1;
+const STORE='backups';
+
+let dbPromise=null;
+
+function openDatabase(){
+if(!('indexedDB' in window)){
+return Promise.reject(new Error('IndexedDB wird von diesem Browser nicht unterstützt.'));
+}
+
+if(dbPromise)return dbPromise;
+
+dbPromise=new Promise((resolve,reject)=>{
+let request=indexedDB.open(DB_NAME,DB_VERSION);
+
+request.onupgradeneeded=()=>{
+let db=request.result;
+if(!db.objectStoreNames.contains(STORE)){
+db.createObjectStore(STORE);
+}
 };
+
+request.onsuccess=()=>resolve(request.result);
+request.onerror=()=>reject(request.error);
+});
+
+return dbPromise;
+}
+
+async function saveDatabase(){
+try{
+let db=await openDatabase();
+
+await new Promise((resolve,reject)=>{
+let tx=db.transaction(STORE,'readwrite');
+tx.objectStore(STORE).put(DB,'main');
+tx.oncomplete=resolve;
+tx.onerror=()=>reject(tx.error);
+tx.onabort=()=>reject(tx.error);
+});
+
+$('#storageStatus').textContent='Daten dauerhaft auf diesem Gerät gespeichert.';
+return true;
+}catch(err){
+$('#storageStatus').textContent='Speicherung fehlgeschlagen: '+err.message;
+return false;
+}
+}
+
+async function loadDatabase(){
+try{
+let db=await openDatabase();
+
+let data=await new Promise((resolve,reject)=>{
+let tx=db.transaction(STORE,'readonly');
+let req=tx.objectStore(STORE).get('main');
+req.onsuccess=()=>resolve(req.result||null);
+req.onerror=()=>reject(req.error);
+});
+
+if(data&&Array.isArray(data.artikel)&&Array.isArray(data.sales)){
+DB=data;
+fillYears();
+render();
+$('#storageStatus').textContent='Gespeicherte Daten wurden geladen.';
+}
+}catch(err){
+$('#storageStatus').textContent='Noch keine gespeicherten Daten vorhanden.';
+}
+}
+
+function yearOf(v){
+if(!v)return null;
+let s=String(v).trim();
+let m=s.match(/(20\d{2})/);
+return m?+m[1]:null;
+}
+
+/*
+Datumsfunktion:
+Unterstützt unter anderem:
+2026-12-16
+16.12.2026
+16-12-2026
+16/12/2026
+*/
+
+function parseDate(value){
+if(!value)return null;
+
+let s=String(value).trim();
+let m;
+
+if((m=s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d{2})$/))){
+return new Date(+m[3],+m[2]-1,+m[1],12);
+}
+
+if((m=s.match(/^(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})/))){
+return new Date(+m[1],+m[2]-1,+m[3],12);
+}
+
+let d=new Date(s);
+return Number.isNaN(d.getTime())?null:d;
+}
+
+function dateYear(value){
+let d=parseDate(value);
+return d?d.getFullYear():yearOf(value);
+}
+
+function dateMonth(value){
+let d=parseDate(value);
+return d?d.getMonth():-1;
+}
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({
 '&':'&amp;',
@@ -629,7 +798,7 @@ return DB.sales.filter(s=>!s.isStorno);
 }
 
 function inYear(s,y){
-return y==='all'||yearOf(s.date)===+y;
+return y==='all'||dateYear(s.date)===+y;
 }
 
 function salesFor(y){
@@ -637,9 +806,8 @@ return validSales().filter(s=>inYear(s,y));
 }
 
 /*
-Einkaufspreis wird als Stückpreis behandelt.
-Das entspricht auch der Anzeige Einkauf/Stück
-in der Verkaufsübersicht.
+Einkaufspreis wird wie in der bisherigen App
+als Stückpreis behandelt.
 */
 
 function calc(s){
@@ -747,61 +915,16 @@ g.variants.add(name);
 return groups.sort((a,b)=>b.qty-a.qty);
 }
 
-/*
-Markenerkennung:
-Bekannte Marken werden auch dann erkannt,
-wenn der Name mit der Marke beginnt.
-Unbekannte Artikel werden vorsichtig über
-das erste Wort gruppiert.
-*/
-
 const KNOWN_BRANDS=[
-'Fjällräven',
-'Fjallraven',
-'Adidas',
-'Nike',
-'Puma',
-'McKinley',
-'Jack Wolfskin',
-'The North Face',
-'North Face',
-'Columbia',
-'Salomon',
-'Asics',
-'New Balance',
-'Reebok',
-'Under Armour',
-'Tommy Hilfiger',
-'Calvin Klein',
-'Levi Strauss',
-'Levis',
-'Esprit',
-'S.Oliver',
-'Only',
-'Vero Moda',
-'Jack & Jones',
-'Superdry',
-'Bench',
-'Engelbert Strauss',
-'Schöffel',
-'Schoeffel',
-'Vaude',
-'Deuter',
-'Regatta',
-'Icepeak',
-'Killtec',
-'Roxy',
-'Quiksilver',
-'Pokémon',
-'Pokemon',
-'Mattel',
-'Lego',
-'Playmobil',
-'Casio',
-'Seiko',
-'Garmin',
-'Apple',
-'Samsung'
+'Fjällräven','Fjallraven','Adidas','Nike','Puma','McKinley',
+'Jack Wolfskin','The North Face','North Face','Columbia',
+'Salomon','Asics','New Balance','Reebok','Under Armour',
+'Tommy Hilfiger','Calvin Klein','Levi Strauss','Levis','Esprit',
+'S.Oliver','Only','Vero Moda','Jack & Jones','Superdry','Bench',
+'Engelbert Strauss','Schöffel','Schoeffel','Vaude','Deuter',
+'Regatta','Icepeak','Killtec','Roxy','Quiksilver','Pokémon',
+'Pokemon','Mattel','Lego','Playmobil','Casio','Seiko','Garmin',
+'Apple','Samsung'
 ];
 
 function getBrand(name){
@@ -816,7 +939,6 @@ let found=KNOWN_BRANDS
 if(found)return found;
 
 let first=text.split(/\s+/)[0]||'Unbekannt';
-
 return first.length>2?first:'Unbekannt';
 }
 
@@ -839,36 +961,183 @@ count:0
 }
 
 let g=groups.get(brand);
-
 g.rev+=c.revenue;
 g.qty+=c.qty;
 g.profit+=c.profit;
 g.count++;
 }
 
-return [...groups.values()]
-.sort((a,b)=>b.rev-a.rev);
+return [...groups.values()].sort((a,b)=>b.rev-a.rev);
+}
+
+/*
+Mehrere Backups zusammenführen:
+- Verkaufsdatensätze werden ergänzt.
+- Bereits importierte Verkaufsdatensätze werden erkannt.
+- Der Lagerbestand stammt aus dem zuletzt importierten Backup.
+*/
+
+function saleKey(s){
+if(s.id!==undefined&&s.id!==null&&s.id!==''){
+return 'id:'+String(s.id);
+}
+
+return [
+s.invoiceNr||'',
+s.date||'',
+s.artnr||'',
+s.qty||'',
+s.name||'',
+s.total||''
+].join('|');
+}
+
+function mergeBackups(backups){
+let salesMap=new Map();
+
+for(const s of DB.sales){
+salesMap.set(saleKey(s),s);
+}
+
+let added=0;
+let duplicates=0;
+let latestArticles=null;
+
+for(const d of backups){
+if(!d||!Array.isArray(d.artikel)||!Array.isArray(d.sales)){
+throw new Error('Mindestens eine Datei enthält keine gültigen Bereiche artikel und sales.');
+}
+
+latestArticles=d.artikel;
+
+for(const s of d.sales){
+let key=saleKey(s);
+
+if(salesMap.has(key)){
+duplicates++;
+}else{
+salesMap.set(key,s);
+added++;
+}
+}
+}
+
+if(latestArticles){
+DB.artikel=latestArticles;
+}
+
+DB.sales=[...salesMap.values()];
+
+return{added,duplicates};
+}
+
+function getYears(){
+return [...new Set(DB.sales.map(s=>dateYear(s.date)).filter(Boolean))]
+.sort((a,b)=>a-b);
 }
 
 function fillYears(){
 let ys=[...new Set([
-...DB.sales.map(s=>yearOf(s.date)),
-...DB.artikel.map(a=>yearOf(a.datum))
+...DB.sales.map(s=>dateYear(s.date)),
+...DB.artikel.map(a=>dateYear(a.datum))
 ].filter(Boolean))].sort((a,b)=>b-a);
+
+let old=$('#year').value;
 
 $('#year').innerHTML=
 '<option value="all">Alle Jahre</option>'+
 ys.map(y=>`<option value="${y}">${y}</option>`).join('');
 
-$('#compare').innerHTML=
-'<option value="">Aus</option>'+
-ys.map(y=>`<option value="${y}">${y}</option>`).join('');
-
+if(old==='all'||ys.includes(+old)){
+$('#year').value=old;
+}else{
 let now=new Date().getFullYear();
-
-if(ys.includes(now)){
-$('#year').value=String(now);
+$('#year').value=ys.includes(now)?String(now):'all';
 }
+
+renderComparePicker(ys);
+}
+
+function renderComparePicker(years){
+let selected=new Set(
+[...document.querySelectorAll('#compareYears input:checked')]
+.map(x=>x.value)
+);
+
+$('#comparePanel').style.display=years.length>1?'block':'none';
+
+$('#compareYears').innerHTML=years.map(y=>`
+<label class="compareOption">
+<input type="checkbox" value="${y}" ${selected.has(String(y))?'checked':''}>
+${y}
+</label>
+`).join('');
+
+renderCompare();
+}
+
+function renderCompare(){
+let selected=[...document.querySelectorAll('#compareYears input:checked')]
+.map(x=>+x.value)
+.sort((a,b)=>a-b);
+
+if(selected.length<2){
+$('#compareResult').innerHTML='<div class="note">Bitte mindestens zwei Jahre auswählen.</div>';
+return;
+}
+
+let stats=selected.map(y=>({
+year:y,
+data:sum(salesFor(String(y)))
+}));
+
+let metrics=[
+['Umsatz','rev','money'],
+['Warengewinn','profit','money'],
+['Gewinn nach Versand und Gebühren','netProfit','money'],
+['Marge','margin','percent'],
+['Verkaufte Stück','qty','number'],
+['Verkaufspositionen','rows','number'],
+['Versandkosten','shipping','money'],
+['Plattformgebühren','fees','money']
+];
+
+let header=`
+<div class="compareRow" style="--compare-count:${stats.length}">
+<div class="compareCell">Kennzahl</div>
+${stats.map(x=>`<div class="compareCell">${x.year}</div>`).join('')}
+</div>`;
+
+let body=metrics.map(([label,key,type])=>{
+return `
+<div class="compareRow" style="--compare-count:${stats.length}">
+<div class="compareCell">${label}</div>
+${stats.map(x=>{
+let value=key==='margin'?margin(x.data):x.data[key];
+let formatted=type==='money'?money(value):
+type==='percent'?value.toFixed(1).replace('.',',')+' %':value;
+return `<div class="compareCell">${formatted}</div>`;
+}).join('')}
+</div>`;
+}).join('');
+
+let total=stats.reduce((a,x)=>{
+a.rev+=x.data.rev;
+a.profit+=x.data.profit;
+a.netProfit+=x.data.netProfit;
+a.qty+=x.data.qty;
+return a;
+},{rev:0,profit:0,netProfit:0,qty:0});
+
+$('#compareResult').innerHTML=`
+<div class="compareTable">${header}${body}</div>
+<div class="panel" style="margin-top:9px">
+<h3>Gesamtergebnis der ausgewählten Jahre</h3>
+<div class="line"><span>Gesamtumsatz</span><b>${money(total.rev)}</b></div>
+<div class="line"><span>Gesamter Warengewinn</span><b class="green">${money(total.profit)}</b></div>
+<div class="line"><span>Gewinn nach Versand und Gebühren</span><b>${money(total.netProfit)}</b></div>
+<div class="line"><span>Verkaufte Stück insgesamt</span><b>${total.qty}</b></div>
+</div>`;
 }
 
 function renderHome(){
@@ -877,15 +1146,11 @@ let rows=salesFor(y);
 let t=sum(rows);
 
 let items=DB.artikel;
-
 let stockUnits=items.reduce((v,a)=>v+n(a.menge),0);
-
-let stockValue=items.reduce(
-(v,a)=>v+n(a.menge)*n(a.preis),0
-);
+let stockValue=items.reduce((v,a)=>v+n(a.menge)*n(a.preis),0);
 
 let stornoRows=DB.sales.filter(s=>
-s.isStorno&&(y==='all'||yearOf(s.date)===+y)
+s.isStorno&&(y==='all'||dateYear(s.date)===+y)
 );
 
 let stornos=stornoRows.reduce(
@@ -897,7 +1162,7 @@ rows.map(s=>s.invoiceNr).filter(Boolean)
 ).size;
 
 let current=DB.sales.filter(s=>
-!s.isStorno&&yearOf(s.date)===new Date().getFullYear()
+!s.isStorno&&dateYear(s.date)===new Date().getFullYear()
 );
 
 let cy=sum(current);
@@ -913,190 +1178,79 @@ let hit=cy.rev>=24000
 new Date().getFullYear(),
 new Date().getMonth()+Math.ceil(remain/(cy.rev/month)),
 1
-).toLocaleDateString('de-DE',{
-month:'long',
-year:'numeric'
-})
+).toLocaleDateString('de-DE',{month:'long',year:'numeric'})
 :'Noch nicht berechenbar';
 
 let pct=Math.min(100,cy.rev/24000*100);
 
-let warning=cy.rev>=24000
-?'bad'
-:cy.rev>=22000
-?''
-:'good';
+let warning=cy.rev>=24000?'bad':cy.rev>=22000?'':'good';
 
-let comp=$('#compare').value;
-let compT=comp?sum(salesFor(comp)):null;
+let selectedYears=getYears();
+let isPartial=selectedYears.length>0&&y!=='all'
+?`Auswertung für ${y}`
+:'Alle importierten Jahre';
 
 $('#homeContent').className='';
 
 $('#homeContent').innerHTML=`
 <div class="grid">
-
 ${kpi('Umsatz',money(t.rev),`${rows.length} Verkaufspositionen`)}
-
-${kpi(
-'Gewinn nach Kosten',
-money(t.netProfit),
-'Warengewinn minus Versand und Gebühren',
-t.netProfit>=0?'green':'red'
-)}
-
-${kpi(
-'Marge',
-margin(t).toFixed(1).replace('.',',')+' %',
-'Warengewinn / Umsatz'
-)}
-
-${kpi(
-'Verkäufe',
-uniqueInvoices,
-'Eindeutige Rechnungsnummern'
-)}
-
+${kpi('Gewinn nach Kosten',money(t.netProfit),'Warengewinn minus Versand und Gebühren',t.netProfit>=0?'green':'red')}
+${kpi('Marge',margin(t).toFixed(1).replace('.',',')+' %','Warengewinn / Umsatz')}
+${kpi('Verkäufe',uniqueInvoices,'Eindeutige Rechnungsnummern')}
 ${kpi('Verkaufte Stück',t.qty,'Mengen aus gültigen Verkäufen')}
-
-${kpi(
-'Artikel im Lager',
-items.length,
-'Unterschiedliche Lagerpositionen'
-)}
-
+${kpi('Artikel im Lager',items.length,'Unterschiedliche Lagerpositionen')}
 ${kpi('Bestandsmenge',stockUnits,'Alle Stück zusammen')}
-
-${kpi(
-'Aktueller Warenwert',
-money(stockValue),
-'Menge × Einkaufspreis'
-)}
-
-${kpi(
-'Stornierte Stück',
-stornos,
-'Nicht im Umsatz / Gewinn enthalten',
-'red'
-)}
-
+${kpi('Aktueller Warenwert',money(stockValue),'Menge × Einkaufspreis')}
+${kpi('Stornierte Stück',stornos,'Nicht im Umsatz / Gewinn enthalten','red')}
 </div>
 
 <div class="panels">
-
 <div class="panel">
 <h2>Gewinn und Zahlungsübersicht</h2>
-
 <div class="rows">
-
-<div class="line">
-<span>Umsatz</span>
-<b>${money(t.rev)}</b>
+<div class="line"><span>Umsatz</span><b>${money(t.rev)}</b></div>
+<div class="line"><span>Einkaufskosten verkaufter Ware</span><b>− ${money(t.cost)}</b></div>
+<div class="line"><span>Warengewinn vor Zusatzkosten</span><b class="green">${money(t.profit)}</b></div>
+<div class="line"><span>Marge</span><b>${margin(t).toFixed(1).replace('.',',')} %</b></div>
+<div class="line"><span>Versandkosten</span><b>${money(t.shipping)}</b></div>
+<div class="line"><span>Plattformgebühren</span><b>${money(t.fees)}</b></div>
+<div class="line"><span>Gewinn nach Versand und Gebühren</span><b class="${t.netProfit>=0?'green':'red'}">${money(t.netProfit)}</b></div>
+<div class="line"><span>Rechnerischer Auszahlungsbetrag</span><b>${money(t.payout)}</b></div>
 </div>
-
-<div class="line">
-<span>Einkaufskosten verkaufter Ware</span>
-<b>− ${money(t.cost)}</b>
-</div>
-
-<div class="line">
-<span>Warengewinn vor Zusatzkosten</span>
-<b class="green">${money(t.profit)}</b>
-</div>
-
-<div class="line">
-<span>Marge</span>
-<b>${margin(t).toFixed(1).replace('.',',')} %</b>
-</div>
-
-<div class="line">
-<span>Versandkosten</span>
-<b>${money(t.shipping)}</b>
-</div>
-
-<div class="line">
-<span>Plattformgebühren</span>
-<b>${money(t.fees)}</b>
-</div>
-
-<div class="line">
-<span>Gewinn nach Versand und Gebühren</span>
-<b class="${t.netProfit>=0?'green':'red'}">${money(t.netProfit)}</b>
-</div>
-
-<div class="line">
-<span>Rechnerischer Auszahlungsbetrag</span>
-<b>${money(t.payout)}</b>
-</div>
-
-</div>
-
-<p class="note">
-Der Warengewinn wird nicht mit dem Auszahlungsbetrag gleichgesetzt.
-Versand und Gebühren werden separat berücksichtigt.
-</p>
+<p class="note">Der Warengewinn wird nicht mit dem Auszahlungsbetrag gleichgesetzt. Versand und Gebühren werden separat berücksichtigt.</p>
 </div>
 
 <div class="panel">
 <h2>Monatlicher Umsatz · ${y==='all'?'alle Jahre':y}</h2>
 <div class="months">${monthBars(rows)}</div>
 </div>
-
 </div>
 
 <div class="warn ${warning}">
-
 <strong>Persönliche Umsatz-Warnschwelle: 24.000 €</strong>
-
-<div class="line">
-<span>Aktueller Umsatz ${new Date().getFullYear()}</span>
-<b>${money(cy.rev)}</b>
+<div class="line"><span>Aktueller Umsatz ${new Date().getFullYear()}</span><b>${money(cy.rev)}</b></div>
+<div class="line"><span>Bis zur Warnschwelle</span><b>${money(remain)}</b></div>
+<div class="line"><span>Hochrechnung Jahresende</span><b>${money(projection)}</b></div>
+<div class="line"><span>Voraussichtlich erreicht</span><b>${hit}</b></div>
+<div class="track"><div class="fill" style="width:${pct}%;background:var(--gold)"></div></div>
+<p class="note">Die Warnung erscheint ab 22.000 € verstärkt und ab 24.000 € deutlich. Die gesetzliche Kleinunternehmergrenze muss getrennt geprüft werden.</p>
 </div>
 
-<div class="line">
-<span>Bis zur Warnschwelle</span>
-<b>${money(remain)}</b>
-</div>
-
-<div class="line">
-<span>Hochrechnung Jahresende</span>
-<b>${money(projection)}</b>
-</div>
-
-<div class="line">
-<span>Voraussichtlich erreicht</span>
-<b>${hit}</b>
-</div>
-
-<div class="track">
-<div class="fill" style="width:${pct}%;background:var(--gold)"></div>
-</div>
-
-<p class="note">
-Die Warnung erscheint ab 22.000 € verstärkt und ab 24.000 € deutlich.
-Die gesetzliche Kleinunternehmergrenze muss getrennt geprüft werden.
-</p>
-
-</div>
-
-${compT?`
 <div class="panel" style="margin-top:9px">
-<h2>Jahresvergleich ${comp} ↔ ${y}</h2>
-${compareRows(compT,t)}
+<h2>Auswertung: ${esc(isPartial)}</h2>
+<div class="line"><span>Importierte Verkaufsjahre</span><b>${selectedYears.join(', ')||'—'}</b></div>
+<div class="line"><span>Gesamtumsatz aller importierten Jahre</span><b>${money(sum(validSales()).rev)}</b></div>
+<div class="line"><span>Gesamtwarengewinn aller Jahre</span><b class="green">${money(sum(validSales()).profit)}</b></div>
+<div class="line"><span>Gesamtgewinn nach Zusatzkosten</span><b>${money(sum(validSales()).netProfit)}</b></div>
 </div>
-`:''}
 `;
 }
 
 function monthBars(rows){
 let months=Array.from({length:12},(_,i)=>({
-label:[
-'Jan','Feb','Mär','Apr','Mai','Jun',
-'Jul','Aug','Sep','Okt','Nov','Dez'
-][i],
-
-v:sum(rows.filter(s=>
-new Date((s.date||'')+'T12:00:00').getMonth()===i
-)).rev
+label:['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][i],
+v:sum(rows.filter(s=>dateMonth(s.date)===i)).rev
 }));
 
 let max=Math.max(1,...months.map(x=>x.v));
@@ -1104,31 +1258,8 @@ let max=Math.max(1,...months.map(x=>x.v));
 return months.map(x=>`
 <div class="month">
 <span>${x.label}</span>
-<div class="track">
-<div class="fill" style="width:${x.v/max*100}%"></div>
-</div>
+<div class="track"><div class="fill" style="width:${x.v/max*100}%"></div></div>
 <b>${money(x.v)}</b>
-</div>
-`).join('');
-}
-
-function compareRows(a,b){
-return [
-['Umsatz',a.rev,b.rev],
-['Warengewinn',a.profit,b.profit],
-['Gewinn nach Kosten',a.netProfit,b.netProfit],
-['Marge',margin(a),margin(b)],
-['Verkaufte Stück',a.qty,b.qty]
-].map(([l,x,y])=>`
-<div class="line">
-<span>${l}</span>
-<b>
-${l==='Marge'
-?x.toFixed(1)+' % / '+y.toFixed(1)+' %'
-:l==='Verkaufte Stück'
-?x+' / '+y
-:money(x)+' / '+money(y)}
-</b>
 </div>
 `).join('');
 }
@@ -1141,130 +1272,71 @@ let brands=brandGroups(rows);
 $('#bestContent').className='';
 
 $('#bestContent').innerHTML=`
-
 <div class="panels">
-
 <div class="panel">
 <h2>Meistverkauft · Stückzahl</h2>
-
 ${groups.slice(0,10).map((g,i)=>`
 <div class="itemrow">
-
 <div>
 <div class="itemname">${i+1}. ${esc(g.name)}</div>
-
-<div class="itemmeta">
-${g.variants.size>1
-?g.variants.size+' Schreib-/Größenvarianten zusammengefasst'
-:''}
+<div class="itemmeta">${g.variants.size>1?g.variants.size+' Schreib-/Größenvarianten zusammengefasst':''}</div>
 </div>
-</div>
-
-<div class="itemvalue">
-${g.qty} Stück
-<small>${money(g.rev)} Umsatz</small>
-</div>
-
+<div class="itemvalue">${g.qty} Stück<small>${money(g.rev)} Umsatz</small></div>
 </div>
 `).join('')||'<p class="note">Keine Verkäufe.</p>'}
-
 </div>
 
 <div class="panel">
 <h2>Umsatzstärkste Artikel</h2>
-
-${[...groups]
-.sort((a,b)=>b.rev-a.rev)
-.slice(0,10)
-.map((g,i)=>`
+${[...groups].sort((a,b)=>b.rev-a.rev).slice(0,10).map((g,i)=>`
 <div class="itemrow">
-
 <div>
 <div class="itemname">${i+1}. ${esc(g.name)}</div>
-<div class="itemmeta">
-${g.variants.size} Schreibvarianten
+<div class="itemmeta">${g.variants.size} Schreibvarianten</div>
 </div>
-</div>
-
-<div class="itemvalue">
-${money(g.rev)}
-<small>${g.qty} Stück · Gewinn ${money(g.profit)}</small>
-</div>
-
+<div class="itemvalue">${money(g.rev)}<small>${g.qty} Stück · Gewinn ${money(g.profit)}</small></div>
 </div>
 `).join('')||'<p class="note">Keine Verkäufe.</p>'}
-
 </div>
-
 </div>
 
 <div class="panel" style="margin-top:9px">
-
 <h2>Marken-Ranking · Umsatz</h2>
-
 ${brands.slice(0,10).map((g,i)=>`
 <div class="itemrow">
-
 <div>
 <div class="itemname">${i+1}. ${esc(g.name)}</div>
 <div class="itemmeta">${g.qty} verkaufte Stück</div>
 </div>
-
-<div class="itemvalue">
-${money(g.rev)}
-<small>Warengewinn ${money(g.profit)}</small>
-</div>
-
+<div class="itemvalue">${money(g.rev)}<small>Warengewinn ${money(g.profit)}</small></div>
 </div>
 `).join('')||'<p class="note">Keine Marken gefunden.</p>'}
-
-<p class="note">
-Die Markenzuordnung erfolgt anhand des Artikelnamens.
-Bei nicht erkannten Marken wird das erste Wort verwendet.
-Bitte die Zuordnung bei Bedarf kontrollieren.
-</p>
-
+<p class="note">Die Markenzuordnung erfolgt anhand des Artikelnamens. Bei nicht erkannten Marken wird das erste Wort verwendet.</p>
 </div>
 `;
 }
 
 function renderSales(){
 let rows=salesFor($('#year').value)
-.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+.sort((a,b)=>{
+let da=parseDate(a.date)?.getTime()||0;
+let db=parseDate(b.date)?.getTime()||0;
+return db-da;
+});
 
 $('#salesContent').className='';
 
 $('#salesContent').innerHTML=`
-
 <div class="panel">
-
-<h2>
-Verkäufe ·
-${new Set(rows.map(s=>s.invoiceNr).filter(Boolean)).size}
-Kaufvorgänge ·
-${sum(rows).qty} verkaufte Stück
-</h2>
-
-<div class="note" style="margin-bottom:8px">
-Ein Kaufvorgang kann mehrere Artikel enthalten.
-Die Liste zeigt einzelne Verkaufspositionen.
-</div>
-
-<input
-id="saleSearch"
-placeholder="Artikel, Rechnungsnummer oder Plattform suchen…"
-style="width:100%;margin-bottom:8px"
->
-
-${rows.map(s=>saleCard(s)).join('')||
-'<div class="empty">Keine Verkäufe in diesem Jahr.</div>'}
-
+<h2>Verkäufe · ${new Set(rows.map(s=>s.invoiceNr).filter(Boolean)).size} Kaufvorgänge · ${sum(rows).qty} verkaufte Stück</h2>
+<div class="note" style="margin-bottom:8px">Ein Kaufvorgang kann mehrere Artikel enthalten. Die Liste zeigt einzelne Verkaufspositionen.</div>
+<input id="saleSearch" placeholder="Artikel, Rechnungsnummer oder Plattform suchen…" style="width:100%;margin-bottom:8px">
+${rows.map(s=>saleCard(s)).join('')||'<div class="empty">Keine Verkäufe in diesem Jahr.</div>'}
 </div>
 `;
 
 $('#saleSearch').addEventListener('input',e=>{
 let q=e.target.value.toLowerCase();
-
 document.querySelectorAll('.sale').forEach(el=>{
 el.hidden=!el.dataset.search.includes(q);
 });
@@ -1277,153 +1349,56 @@ let it=matchItem(s);
 let st=!!s.isStorno;
 
 return `
-<article
-class="sale"
-data-search="${esc([
-s.name,
-s.invoiceNr,
-s.platform,
-s.artnr
-].join(' ').toLowerCase())}"
->
-
+<article class="sale" data-search="${esc([s.name,s.invoiceNr,s.platform,s.artnr].join(' ').toLowerCase())}">
 <div class="salehead">
-
 <div>
 <b>${esc(s.name||'Unbekannter Artikel')}</b>
-
-<div class="itemmeta">
-${esc(s.date||'')} ·
-${esc((s.platform||'').trim())} ·
-${esc(s.invoiceNr||'ohne Rechnungsnr.')}
+<div class="itemmeta">${esc(s.date||'')} · ${esc((s.platform||'').trim())} · ${esc(s.invoiceNr||'ohne Rechnungsnr.')}</div>
 </div>
-</div>
-
-<span class="pill ${st?'cancel':''}">
-${st?'STORNO':'VERKAUFT'}
-</span>
-
+<span class="pill ${st?'cancel':''}">${st?'STORNO':'VERKAUFT'}</span>
 </div>
 
 <div class="salegrid">
-
-<div>
-<small>Menge</small>
-<b>${c.qty}</b>
+<div><small>Menge</small><b>${c.qty}</b></div>
+<div><small>Umsatz</small><b>${money(c.revenue)}</b></div>
+<div><small>Warengewinn</small><b>${st?'—':money(c.profit)}</b></div>
+<div><small>Einkauf/Stück</small><b>${money(s.buyPrice!==undefined&&s.buyPrice!==null&&s.buyPrice!==''?n(s.buyPrice):n(it?.preis))}</b></div>
+<div><small>Größe</small><b>${esc(it?.groesse||'—')}</b></div>
+<div><small>Rechnung</small><b>${s.invoiceImg?`<button data-invoice="${esc(s.id)}">Öffnen</button>`:'—'}</b></div>
 </div>
-
-<div>
-<small>Umsatz</small>
-<b>${money(c.revenue)}</b>
-</div>
-
-<div>
-<small>Warengewinn</small>
-<b>${st?'—':money(c.profit)}</b>
-</div>
-
-<div>
-<small>Einkauf/Stück</small>
-<b>${money(
-s.buyPrice!==undefined&&s.buyPrice!==null&&s.buyPrice!==''
-?n(s.buyPrice):n(it?.preis)
-)}</b>
-</div>
-
-<div>
-<small>Größe</small>
-<b>${esc(it?.groesse||'—')}</b>
-</div>
-
-<div>
-<small>Rechnung</small>
-<b>
-${s.invoiceImg
-?`<button data-invoice="${esc(s.id)}">Öffnen</button>`
-:'—'}
-</b>
-</div>
-
-</div>
-</article>
-`;
+</article>`;
 }
 
 function renderStock(){
 let items=DB.artikel;
-
 let qty=items.reduce((a,x)=>a+n(x.menge),0);
-
-let value=items.reduce(
-(a,x)=>a+n(x.menge)*n(x.preis),0
-);
+let value=items.reduce((a,x)=>a+n(x.menge)*n(x.preis),0);
 
 $('#stockContent').className='';
 
 $('#stockContent').innerHTML=`
-
 <div class="grid">
-
-${kpi(
-'Unterschiedliche Artikel',
-items.length,
-'Lagerpositionen / Artikelnummern'
-)}
-
-${kpi(
-'Gesamtstückzahl',
-qty,
-'Alle Mengen addiert'
-)}
-
-${kpi(
-'Aktueller Warenwert',
-money(value),
-'Menge × Einkaufspreis'
-)}
-
-${kpi(
-'Ø Wert pro Stück',
-money(qty?value/qty:0),
-'Durchschnittlicher EK'
-)}
-
+${kpi('Unterschiedliche Artikel',items.length,'Lagerpositionen / Artikelnummern')}
+${kpi('Gesamtstückzahl',qty,'Alle Mengen addiert')}
+${kpi('Aktueller Warenwert',money(value),'Menge × Einkaufspreis')}
+${kpi('Ø Wert pro Stück',money(qty?value/qty:0),'Durchschnittlicher EK')}
 </div>
 
 <div class="panel" style="margin-top:9px">
-
 <div class="actions" style="justify-content:space-between;margin-bottom:10px">
 <h2 style="margin:0">Bestand nach Artikel</h2>
-<button class="primary" id="inventoryPdf">
-Inventur-PDF erstellen
-</button>
+<button class="primary" id="inventoryPdf">Inventur-PDF erstellen</button>
 </div>
-
 ${items.map(a=>`
 <div class="itemrow">
-
 <div>
 <div class="itemname">${esc(a.name)}</div>
-
-<div class="itemmeta">
-${esc(a.artnr)} ·
-${esc(a.groesse||'')} ·
-${esc(a.ort||'')}
+<div class="itemmeta">${esc(a.artnr)} · ${esc(a.groesse||'')} · ${esc(a.ort||'')}</div>
 </div>
-</div>
-
-<div class="itemvalue">
-${n(a.menge)} Stück
-<small>
-${money(n(a.menge)*n(a.preis))} Warenwert
-</small>
-</div>
-
+<div class="itemvalue">${n(a.menge)} Stück<small>${money(n(a.menge)*n(a.preis))} Warenwert</small></div>
 </div>
 `).join('')}
-
-</div>
-`;
+</div>`;
 }
 
 function createInventoryPDF(){
@@ -1453,104 +1428,45 @@ return;
 }
 
 win.document.open();
-
 win.document.write(`
 <!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <title>OneByOneFashion · Inventur</title>
-
 <style>
-@page{
-size:A4 landscape;
-margin:12mm;
-}
-
-body{
-font-family:Arial,sans-serif;
-color:#111;
-font-size:10px;
-}
-
-h1{
-font-size:19px;
-margin-bottom:5px;
-}
-
-p{
-margin:4px 0 12px;
-}
-
-table{
-width:100%;
-border-collapse:collapse;
-}
-
-th,td{
-border:1px solid #555;
-padding:5px;
-text-align:left;
-}
-
-th{
-background:#eee;
-}
-
-.sign{
-margin-top:18px;
-display:flex;
-justify-content:space-between;
-}
+@page{size:A4 landscape;margin:12mm}
+body{font-family:Arial,sans-serif;color:#111;font-size:10px}
+h1{font-size:19px;margin-bottom:5px}
+p{margin:4px 0 12px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #555;padding:5px;text-align:left}
+th{background:#eee}
+.sign{margin-top:18px;display:flex;justify-content:space-between}
 </style>
 </head>
-
 <body>
-
 <h1>OneByOneFashion – Inventur</h1>
-
-<p>
-Inventurdatum: ____________________
-&nbsp;&nbsp;&nbsp;
-Geprüft von: ____________________
-</p>
-
+<p>Inventurdatum: ____________________ &nbsp;&nbsp;&nbsp; Geprüft von: ____________________</p>
 <table>
-
 <thead>
 <tr>
-<th>Artikelnummer</th>
-<th>Artikel</th>
-<th>Größe</th>
-<th>Zustand</th>
-<th>Sollbestand</th>
-<th>Tatsächlich vorhanden</th>
-<th>Lagerort</th>
-<th>Bemerkungen</th>
+<th>Artikelnummer</th><th>Artikel</th><th>Größe</th><th>Zustand</th>
+<th>Sollbestand</th><th>Tatsächlich vorhanden</th><th>Lagerort</th><th>Bemerkungen</th>
 </tr>
 </thead>
-
-<tbody>
-${rows}
-</tbody>
-
+<tbody>${rows}</tbody>
 </table>
-
 <div class="sign">
 <span>Unterschrift: ______________________________</span>
 <span>Datum: __________________</span>
 </div>
-
 <script>
-window.onload=function(){
-setTimeout(function(){window.print();},300);
-};
+window.onload=function(){setTimeout(function(){window.print();},300);};
 <\/script>
-
 </body>
 </html>
 `);
-
 win.document.close();
 }
 
@@ -1561,14 +1477,13 @@ renderHome();
 renderSales();
 renderBest();
 renderStock();
+renderCompare();
 
 $('#status').textContent=
 `${DB.artikel.length} Lagerpositionen · `+
 `${new Set(validSales().map(s=>s.invoiceNr).filter(Boolean)).size} Verkäufe · `+
 `${sum(validSales()).qty} verkaufte Stück · `+
-`${DB.sales.filter(x=>x.isStorno).reduce(
-(v,s)=>v+Math.max(0,n(s.qty)),0
-)} stornierte Stück`;
+`${DB.sales.filter(x=>x.isStorno).reduce((v,s)=>v+Math.max(0,n(s.qty)),0)} stornierte Stück`;
 }
 
 document.querySelectorAll('[data-page]').forEach(b=>{
@@ -1576,7 +1491,6 @@ b.onclick=()=>{
 document.querySelectorAll('[data-page]').forEach(x=>
 x.classList.toggle('active',x===b)
 );
-
 document.querySelectorAll('.page').forEach(x=>
 x.classList.toggle('active',x.id===b.dataset.page)
 );
@@ -1586,53 +1500,68 @@ x.classList.toggle('active',x.id===b.dataset.page)
 $('#loadBtn').onclick=()=>$('#file').click();
 
 $('#file').onchange=async e=>{
-let f=e.target.files[0];
-if(!f)return;
+let files=[...e.target.files];
+if(!files.length)return;
+
+$('#status').textContent='Backups werden eingelesen …';
 
 try{
+let backups=[];
+
+for(const f of files){
 let d=JSON.parse(await f.text());
 
 if(!Array.isArray(d.artikel)||!Array.isArray(d.sales)){
-throw Error('Die Datei enthält keine Bereiche artikel und sales.');
+throw Error('Die Datei '+f.name+' enthält keine Bereiche artikel und sales.');
 }
 
-DB=d;
+backups.push(d);
+}
+
+let result=mergeBackups(backups);
 
 fillYears();
 render();
 
-alert('Backup geladen. Die Lager-App wurde nicht verändert.');
+let saved=await saveDatabase();
+
+alert(
+'Import abgeschlossen.\n\n'+
+'Neue Verkaufspositionen: '+result.added+'\n'+
+'Bereits vorhandene Positionen: '+result.duplicates+'\n'+
+'Importierte Dateien: '+files.length+'\n\n'+
+(saved?'Daten wurden lokal gespeichert.':'Achtung: Lokale Speicherung fehlgeschlagen.')
+);
 
 }catch(err){
 alert('Importfehler: '+err.message);
+$('#status').textContent='Import fehlgeschlagen';
 }
 
 e.target.value='';
 };
 
 $('#year').onchange=render;
-$('#compare').onchange=render;
+
+$('#compareYears').addEventListener('change',renderCompare);
 
 document.addEventListener('click',e=>{
-
 let b=e.target.closest('[data-invoice]');
 
 if(b){
-let s=DB.sales.find(x=>
-String(x.id)===String(b.dataset.invoice)
-);
-
+let s=DB.sales.find(x=>String(x.id)===String(b.dataset.invoice));
 if(!s?.invoiceImg)return;
 
 invoiceData=s.invoiceImg;
+invoiceFileName='Rechnung_'+(s.invoiceNr||s.id||Date.now());
 
-$('#modalTitle').textContent=
-'Rechnung · '+(s.invoiceNr||s.name||'');
+$('#modalTitle').textContent='Rechnung · '+(s.invoiceNr||s.name||'');
 
-$('#modalBody').innerHTML=
-invoiceData.startsWith('data:image')
-?`<img src="${invoiceData}" alt="Rechnung">`
-:'<p class="note">Dieses Rechnungsformat kann nicht als Bild angezeigt werden.</p>';
+if(invoiceData.startsWith('data:image')){
+$('#modalBody').innerHTML=`<img src="${invoiceData}" alt="Rechnung">`;
+}else{
+$('#modalBody').innerHTML='<p class="note">Dieses Rechnungsformat kann nicht als Bild angezeigt werden.</p>';
+}
 
 $('#modal').classList.add('open');
 return;
@@ -1645,11 +1574,13 @@ createInventoryPDF();
 
 $('#back').onclick=()=>{
 $('#modal').classList.remove('open');
+invoiceData=null;
 };
 
 $('#modal').onclick=e=>{
 if(e.target.id==='modal'){
 $('#modal').classList.remove('open');
+invoiceData=null;
 }
 };
 
@@ -1657,10 +1588,8 @@ $('#download').onclick=()=>{
 if(!invoiceData)return;
 
 let a=document.createElement('a');
-
 a.href=invoiceData;
-a.download='Rechnung_'+Date.now()+'.jpg';
-
+a.download=invoiceFileName+'.jpg';
 document.body.appendChild(a);
 a.click();
 a.remove();
@@ -1685,6 +1614,9 @@ a.remove();
 setTimeout(()=>URL.revokeObjectURL(u),1000);
 };
 
+(async()=>{
+await loadDatabase();
+})();
 </script>
 </body>
 </html>
