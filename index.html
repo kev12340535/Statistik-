@@ -808,7 +808,6 @@ Die Jahresauswertung berücksichtigt alle importierten Verkaufsdaten. Der angeze
 <div class="modalhead">
 <b id="modalTitle">Rechnung</b>
 <div class="actions">
-<button id="download">Herunterladen</button>
 <button id="shareInvoice">Teilen / In Fotos sichern</button>
 <button id="back">Zurück</button>
 </div>
@@ -939,15 +938,6 @@ let m=s.match(/(20\d{2})/);
 return m?+m[1]:null;
 }
 
-/*
-Datumsfunktion:
-Unterstützt unter anderem:
-2026-12-16
-16.12.2026
-16-12-2026
-16/12/2026
-*/
-
 function parseDate(value){
 if(!value)return null;
 
@@ -1044,18 +1034,12 @@ function salesFor(y){
 return validSales().filter(s=>inYear(s,y));
 }
 
-/* Lagerbestand des ausgewählten Jahres */
 function articlesForYear(year){
 if(year==='all')return DB.artikel;
 
 let backup=DB.yearBackups?.[String(year)];
 return backup&&Array.isArray(backup.artikel)?backup.artikel:[];
 }
-
-/*
-Einkaufspreis wird wie in der bisherigen App
-als Stückpreis behandelt.
-*/
 
 function calc(s){
 let q=Math.max(0,n(s.qty));
@@ -1216,14 +1200,6 @@ g.count++;
 
 return [...groups.values()].sort((a,b)=>b.rev-a.rev);
 }
-
-/*
-Jahres-Backups:
-- Jedes Jahr wird separat gespeichert.
-- Ein erneuter Upload ersetzt nur das ausgewählte Jahr.
-- Die Verkaufsdaten aller Jahre werden anschließend zusammengeführt.
-- Der Lagerbestand stammt aus dem zuletzt hochgeladenen Backup.
-*/
 
 function saleKey(s){
 if(s.id!==undefined&&s.id!==null&&s.id!==''){
@@ -1676,7 +1652,7 @@ ${brands.slice(0,10).map((g,i)=>`
 `;
 }
 
-/* NEU: Hilfsfunktionen für die getrennten Suchen */
+/* Such-Hilfsfunktionen */
 function searchText(value){
 if(value===null||value===undefined)return '';
 if(typeof value==='object'){
@@ -1736,7 +1712,6 @@ let c=calc(s);
 let it=matchItem(s);
 let st=!!s.isStorno;
 
-/* Verkaufsdaten und zugehörigen Lagerartikel vollständig durchsuchbar machen */
 let searchData=normalizeSearch(
 searchText(s)+' '+searchText(it||{})
 );
@@ -1805,7 +1780,15 @@ if(match)visible++;
 
 $('#stockNoResults').hidden=visible!==0||rows.length===0;
 });
+
+/* Ende der getrennten Lager-Suche */
 }
+
+/*
+Inventur-PDF:
+Die Druckfunktion wird direkt aus dem geöffneten Fenster aufgerufen.
+Zusätzlich wird das Fenster vor dem Druck fokussiert.
+*/
 
 function createInventoryPDF(){
 let items=articlesForYear($('#year').value);
@@ -1823,7 +1806,7 @@ let rows=items.map(a=>`
 <td>${esc(a.zustand||'')}</td>
 <td>${n(a.menge)}</td>
 <td style="height:28px"></td>
-<td></td>
+<td>${esc(a.ort||'')}</td>
 <td style="height:28px"></td>
 </tr>
 `).join('');
@@ -1892,8 +1875,8 @@ body{padding:0}
 </head>
 <body>
 <div class="printToolbar">
-<button onclick="window.close()">← Zurück zur App</button>
-<button class="primary" onclick="window.print()">Drucken / iPhone-Druckoptionen</button>
+<button type="button" onclick="window.close()">← Zurück zur App</button>
+<button type="button" class="primary" onclick="printInventory()">Drucken / iPhone-Druckoptionen</button>
 </div>
 
 <div id="printArea">
@@ -1913,10 +1896,32 @@ body{padding:0}
 <span>Datum: __________________</span>
 </div>
 </div>
+
+<script>
+function printInventory(){
+try{
+window.focus();
+if(typeof window.print==='function'){
+window.print();
+}else{
+alert('Die Druckfunktion wird von diesem Browser nicht unterstützt.');
+}
+}catch(error){
+alert('Drucken ist nicht möglich: '+error.message);
+}
+}
+<\/script>
 </body>
 </html>
 `);
 win.document.close();
+
+/* Das neue Dokument vollständig laden lassen und fokussieren. */
+win.onload=()=>{
+try{
+win.focus();
+}catch(error){}
+};
 }
 
 function render(){
@@ -1963,11 +1968,6 @@ if(page==='downloads')renderDownloadYearCards();
 document.querySelectorAll('[data-page]').forEach(b=>{
 b.onclick=()=>showPage(b.dataset.page);
 });
-
-/*
-Upload eines Jahres-Backups.
-Nur das gewählte Jahr wird ersetzt.
-*/
 
 async function importYearBackup(year,file){
 if(!file)return;
@@ -2214,7 +2214,7 @@ title="Rechnung"
 style="width:100%;height:70vh;border:0;background:#fff"
 ></iframe>`;
 }else{
-$('#modalBody').innerHTML='<p class="note">Dieses Rechnungsformat kann nicht direkt als Bild angezeigt werden. Du kannst versuchen, die Datei herunterzuladen.</p>';
+$('#modalBody').innerHTML='<p class="note">Dieses Rechnungsformat kann nicht direkt angezeigt werden. Bitte prüfe das gespeicherte Dateiformat.</p>';
 }
 
 $('#modal').classList.add('open');
@@ -2260,22 +2260,7 @@ invoiceData=null;
 }
 };
 
-$('#download').onclick=()=>{
-if(!invoiceData)return;
-
-let extension='jpg';
-
-if(invoiceMimeType==='image/png')extension='png';
-else if(invoiceMimeType==='image/webp')extension='webp';
-else if(invoiceMimeType==='application/pdf')extension='pdf';
-
-let a=document.createElement('a');
-a.href=invoiceData;
-a.download=invoiceFileName+'.'+extension;
-document.body.appendChild(a);
-a.click();
-a.remove();
-};
+/* Der separate Rechnungs-Download-Button wurde entfernt. */
 
 $('#shareInvoice').onclick=async()=>{
 if(!invoiceData)return;
@@ -2312,7 +2297,7 @@ setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 }catch(err){
 if(err.name!=='AbortError'){
-alert('Das Teilen der Rechnung war nicht möglich. Bitte nutze den Button „Herunterladen“.');
+alert('Das Teilen der Rechnung war nicht möglich. Bitte versuche es erneut.');
 }
 }
 };
