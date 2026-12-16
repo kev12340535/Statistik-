@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="de">
 <head>
@@ -803,8 +802,8 @@ Die Jahresauswertung berücksichtigt alle importierten Verkaufsdaten. Der angeze
 <div class="modalhead">
 <b id="modalTitle">Rechnung</b>
 <div class="actions">
-<button id="shareInvoice">Teilen / In Fotos sichern</button>
-<button id="back">Zurück</button>
+<button type="button" id="shareInvoice">Teilen / In Fotos sichern</button>
+<button type="button" id="back">Zurück</button>
 </div>
 </div>
 <div id="modalBody" class="modalbody"></div>
@@ -1326,7 +1325,7 @@ return `
 ${backup?count+' Verkaufspositionen gespeichert':'Noch kein Backup gespeichert'}<br>
 ${esc(imported)}
 </div>
-<button class="${backup?'':'primary'}" data-upload-year="${year}">
+<button type="button" class="${backup?'':'primary'}" data-upload-year="${year}">
 ${backup?'Backup ersetzen':'JSON-Backup laden'}
 </button>
 <input class="file" id="yearFile${year}" type="file" accept=".json,application/json">
@@ -1356,8 +1355,8 @@ ${exists
 :'Noch kein Jahres-Backup vorhanden'}
 </p>
 <div class="actions">
-<button ${exists?'':'disabled'} data-download-year="${year}">Backup sichern</button>
-<button class="primary" data-load-year="${year}">Backup laden</button>
+<button type="button" ${exists?'':'disabled'} data-download-year="${year}">Backup sichern</button>
+<button type="button" class="primary" data-load-year="${year}">Backup laden</button>
 </div>
 <input class="file" id="downloadYearFile${year}" type="file" accept=".json,application/json">
 </div>`;
@@ -1647,16 +1646,20 @@ ${brands.slice(0,10).map((g,i)=>`
 `;
 }
 
-/* Such-Hilfsfunktionen */
+/* Such-Hilfsfunktionen: durchsucht alle Text- und Zahlenwerte nur auf der jeweiligen Seite */
 function searchText(value){
 if(value===null||value===undefined)return '';
+if(typeof value==='number'&&Number.isFinite(value)){
+return String(value)+' '+String(value).replace('.',',');
+}
 if(typeof value==='object'){
 if(Array.isArray(value)){
 return value.map(searchText).join(' ');
 }
 return Object.values(value).map(searchText).join(' ');
 }
-return String(value);
+let s=String(value);
+return s+' '+s.replace(/,/g,'.')+' '+s.replace(/\./g,',');
 }
 
 function normalizeSearch(value){
@@ -1664,7 +1667,30 @@ return String(value??'')
 .toLocaleLowerCase('de-DE')
 .normalize('NFD')
 .replace(/[\u0300-\u036f]/g,'')
+.replace(/ß/g,'ss')
+.replace(/,/g,'.')
 .trim();
+}
+
+function filterPageItems(containerSelector,noResultsSelector,query){
+const container=$(containerSelector);
+if(!container)return;
+const q=normalizeSearch(query);
+const tokens=q?q.split(/\s+/).filter(Boolean):[];
+const items=[...container.querySelectorAll('[data-search]')];
+let visible=0;
+
+items.forEach(el=>{
+const hay=normalizeSearch(el.dataset.search||'');
+const match=!tokens.length||tokens.every(t=>hay.includes(t));
+el.hidden=!match;
+if(match)visible++;
+});
+
+const emptyBox=$(noResultsSelector);
+if(emptyBox){
+emptyBox.hidden=visible!==0||items.length===0;
+}
 }
 
 function renderSales(){
@@ -1680,25 +1706,18 @@ $('#salesContent').className='';
 $('#salesContent').innerHTML=`
 <div class="panel">
 <h2>Verkäufe · ${new Set(rows.map(s=>s.invoiceNr).filter(Boolean)).size} Kaufvorgänge · ${sum(rows).qty} verkaufte Stück</h2>
-<div class="note" style="margin-bottom:8px">Ein Kaufvorgang kann mehrere Artikel enthalten. Die Liste zeigt einzelne Verkaufspositionen.</div>
-<input id="saleSearch" type="search" placeholder="Artikel, Artikelnummer, Rechnungsnummer, Plattform usw. suchen…" style="width:100%;margin-bottom:8px">
+<div class="note" style="margin-bottom:8px">Ein Kaufvorgang kann mehrere Artikel enthalten. Die Suche wirkt nur auf der Seite Verkäufe (Texte, Zahlen, Beträge, Größen, Rechnungsnr. usw.).</div>
+<input id="saleSearch" type="search" placeholder="Nur in Verkäufen suchen: Artikel, Zahlen, Beträge, Größe, Rechnungsnr. …" style="width:100%;margin-bottom:8px">
+<div id="saleList">
 ${rows.map(s=>saleCard(s)).join('')||'<div class="empty">Keine Verkäufe in diesem Jahr.</div>'}
+</div>
 <div class="empty" id="salesNoResults" hidden>Keine passenden Verkäufe gefunden.</div>
 </div>
 `;
 
 $('#saleSearch').addEventListener('input',e=>{
-let q=normalizeSearch(e.target.value);
-let cards=document.querySelectorAll('#salesContent .sale');
-let visible=0;
-
-cards.forEach(el=>{
-let match=normalizeSearch(el.dataset.search||'').includes(q);
-el.hidden=!match;
-if(match)visible++;
-});
-
-$('#salesNoResults').hidden=visible!==0||cards.length===0;
+e.stopPropagation();
+filterPageItems('#saleList','#salesNoResults',e.target.value);
 });
 }
 
@@ -1706,10 +1725,9 @@ function saleCard(s){
 let c=calc(s);
 let it=matchItem(s);
 let st=!!s.isStorno;
+let unitCost=s.buyPrice!==undefined&&s.buyPrice!==null&&s.buyPrice!==''?n(s.buyPrice):n(it?.preis);
 
-let searchData=normalizeSearch(
-searchText(s)+' '+searchText(it||{})
-);
+let searchData=searchText(s)+' '+searchText(it||{})+' '+searchText(c)+' '+searchText(unitCost);
 
 return `
 <article class="sale" data-search="${esc(searchData)}">
@@ -1725,9 +1743,9 @@ return `
 <div><small>Menge</small><b>${c.qty}</b></div>
 <div><small>Umsatz</small><b>${money(c.revenue)}</b></div>
 <div><small>Warengewinn</small><b>${st?'—':money(c.profit)}</b></div>
-<div><small>Einkauf/Stück</small><b>${money(s.buyPrice!==undefined&&s.buyPrice!==null&&s.buyPrice!==''?n(s.buyPrice):n(it?.preis))}</b></div>
+<div><small>Einkauf/Stück</small><b>${money(unitCost)}</b></div>
 <div><small>Größe</small><b>${esc(it?.groesse||'—')}</b></div>
-<div><small>Rechnung</small><b>${s.invoiceImg?`<button data-invoice="${esc(s.id)}">Öffnen</button>`:'—'}</b></div>
+<div><small>Rechnung</small><b>${s.invoiceImg?`<button type="button" data-invoice="${esc(s.id)}">Öffnen</button>`:'—'}</b></div>
 </div>
 </article>`;
 }
@@ -1749,31 +1767,29 @@ ${kpi('Ø Wert pro Stück',money(qty?value/qty:0),'Durchschnittlicher EK')}
 
 <div class="panel" style="margin-top:9px">
 <h2>Bestand nach Artikel</h2>
-<input id="stockSearch" type="search" placeholder="Artikelname, Artikelnummer, Größe, Lagerort usw. suchen…" style="width:100%;margin-bottom:8px">
-${items.map(a=>`
-<div class="itemrow" data-search="${esc(normalizeSearch(searchText(a)))}">
+<div class="note" style="margin-bottom:8px">Die Suche wirkt nur auf der Seite Lager (Texte, Zahlen, Preise, Mengen, Größen, Lagerorte usw.).</div>
+<input id="stockSearch" type="search" placeholder="Nur im Lager suchen: Artikel, Zahlen, Preise, Menge, Größe, Ort …" style="width:100%;margin-bottom:8px">
+<div id="stockList">
+${items.map(a=>{
+let itemValue=n(a.menge)*n(a.preis);
+let searchData=searchText(a)+' '+searchText(itemValue);
+return `
+<div class="itemrow" data-search="${esc(searchData)}">
 <div>
 <div class="itemname">${esc(a.name)}</div>
 <div class="itemmeta">${esc(a.artnr)} · ${esc(a.groesse||'')} · ${esc(a.ort||'')}</div>
 </div>
-<div class="itemvalue">${n(a.menge)} Stück<small>${money(n(a.menge)*n(a.preis))} Warenwert</small></div>
+<div class="itemvalue">${n(a.menge)} Stück<small>${money(itemValue)} Warenwert</small></div>
 </div>
-`).join('')||'<div class="empty">Für dieses Jahr sind keine Lagerdaten vorhanden.</div>'}
+`;
+}).join('')||'<div class="empty">Für dieses Jahr sind keine Lagerdaten vorhanden.</div>'}
+</div>
 <div class="empty" id="stockNoResults" hidden>Keine passenden Lagerartikel gefunden.</div>
 </div>`;
 
 $('#stockSearch').addEventListener('input',e=>{
-let q=normalizeSearch(e.target.value);
-let rows=document.querySelectorAll('#stockContent .itemrow');
-let visible=0;
-
-rows.forEach(el=>{
-let match=normalizeSearch(el.dataset.search||'').includes(q);
-el.hidden=!match;
-if(match)visible++;
-});
-
-$('#stockNoResults').hidden=visible!==0||rows.length===0;
+e.stopPropagation();
+filterPageItems('#stockList','#stockNoResults',e.target.value);
 });
 }
 
@@ -1801,7 +1817,11 @@ let rows=items.map(a=>`
 let win=window.open('','_blank');
 
 if(!win){
-alert('Bitte erlaube Pop-ups, um die Inventuransicht zu öffnen.');
+try{
+window.print();
+}catch(err){
+alert('Bitte erlaube Pop-ups oder drucke direkt über das Browser-Menü.');
+}
 return;
 }
 
@@ -1825,6 +1845,7 @@ padding:14px;
 .printToolbar{
 display:flex;
 gap:10px;
+flex-wrap:wrap;
 align-items:center;
 padding:10px;
 margin-bottom:15px;
@@ -1852,7 +1873,7 @@ p{margin:4px 0 12px}
 table{width:100%;border-collapse:collapse}
 th,td{border:1px solid #555;padding:5px;text-align:left}
 th{background:#eee}
-.sign{margin-top:18px;display:flex;justify-content:space-between}
+.sign{margin-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @page{size:A4 landscape;margin:12mm}
 @media print{
 body{padding:0}
@@ -1863,7 +1884,7 @@ body{padding:0}
 <body>
 <div class="printToolbar">
 <button type="button" onclick="window.close()">← Zurück zur App</button>
-<button type="button" class="primary" onclick="printInventory()">Drucken / iPhone-Druckoptionen</button>
+<button type="button" class="primary" id="doPrintBtn" onclick="printInventory()">Drucken / PDF sichern</button>
 </div>
 
 <div id="printArea">
@@ -1888,15 +1909,13 @@ body{padding:0}
 function printInventory(){
 try{
 window.focus();
-setTimeout(function(){
-if(typeof window.print==='function'){
 window.print();
-}else{
-alert('Die Druckfunktion wird von diesem Browser nicht unterstützt.');
-}
-},300);
 }catch(error){
-alert('Drucken ist nicht möglich: '+error.message);
+setTimeout(function(){
+try{window.print();}catch(e){
+alert('Drucken ist nicht möglich: '+e.message);
+}
+},150);
 }
 }
 <\/script>
@@ -1906,7 +1925,10 @@ alert('Drucken ist nicht möglich: '+error.message);
 win.document.close();
 
 win.onload=()=>{
-try{win.focus();}catch(error){}
+try{
+win.focus();
+win.print();
+}catch(error){}
 };
 }
 
@@ -2267,7 +2289,7 @@ input.click();
 return;
 }
 
-if(e.target.id==='inventoryPdfDownload'){
+if(e.target.closest('#inventoryPdfDownload')){
 createInventoryPDF();
 }
 });
@@ -2308,18 +2330,13 @@ files:[file],
 title:invoiceFileName
 });
 }else{
-let url=URL.createObjectURL(blob);
-let a=document.createElement('a');
-a.href=url;
-a.download=invoiceFileName+'.'+extension;
-document.body.appendChild(a);
-a.click();
-a.remove();
-setTimeout(()=>URL.revokeObjectURL(url),1500);
+window.print();
 }
 }catch(err){
 if(err.name!=='AbortError'){
+try{window.print();}catch(e){
 alert('Das Teilen der Rechnung war nicht möglich. Bitte versuche es erneut.');
+}
 }
 }
 };
