@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="de">
 <head>
@@ -75,7 +74,7 @@ flex-wrap:wrap;
 align-items:center;
 }
 
-/* BUTTON-DESIGN – NUR OPTISCHE ANPASSUNGEN */
+/* BUTTON-DESIGN */
 
 button,select,input{
 font:inherit;
@@ -435,6 +434,8 @@ display:block;
 max-width:100%;
 height:auto;
 margin:auto;
+-webkit-touch-callout:default;
+user-select:auto;
 }
 
 .comparePicker{
@@ -560,6 +561,44 @@ line-height:1.5;
 
 .downloadAction button{width:100%}
 
+.downloadYearGrid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:8px;
+margin-top:10px;
+}
+
+.downloadYearCard{
+background:var(--panel2);
+border:1px solid var(--line);
+border-radius:11px;
+padding:11px;
+min-width:0;
+}
+
+.downloadYearCard h3{
+margin:0 0 5px;
+font-size:15px;
+}
+
+.downloadYearCard p{
+margin:0 0 9px;
+color:var(--muted);
+font-size:10px;
+line-height:1.5;
+}
+
+.downloadYearCard .actions{
+display:grid;
+grid-template-columns:1fr 1fr;
+}
+
+.downloadYearCard button{
+width:100%;
+font-size:10px;
+padding:9px 5px;
+}
+
 @media(max-width:650px){
 .app{padding:9px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -575,6 +614,7 @@ font-size:10px;
 }
 .yearGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .downloadGrid{grid-template-columns:1fr}
+.downloadYearGrid{grid-template-columns:1fr}
 }
 
 @media print{
@@ -619,6 +659,10 @@ color:#111!important;
 
 #printArea th{background:#e8e8e8!important}
 #printArea h1,#printArea p{color:#111!important}
+
+.printToolbar{
+display:none!important;
+}
 }
 </style>
 </head>
@@ -651,6 +695,8 @@ color:#111!important;
 <div class="storageInfo" id="storageStatus">Daten werden lokal gespeichert.</div>
 </section>
 
+<section class="page active" id="home">
+
 <section class="panel" id="comparePanel" style="margin-bottom:10px;display:none">
 <h2>Jahresvergleich</h2>
 <div class="note">Wähle mindestens zwei Jahre aus. Du kannst auch drei oder mehr Jahre gleichzeitig vergleichen.</div>
@@ -658,7 +704,6 @@ color:#111!important;
 <div id="compareResult" style="margin-top:10px"></div>
 </section>
 
-<section class="page active" id="home">
 <div id="homeContent" class="empty">
 Bitte ein Jahres-Backup aus deiner Lager-App laden.
 </div>
@@ -695,13 +740,21 @@ Noch keine Lagerdaten geladen.
 <section class="page" id="downloads">
 <div class="panel">
 <h2>Downloads und Exporte</h2>
-<p class="note">Hier findest du deine Export- und Downloadfunktionen.</p>
+<p class="note">Hier kannst du ein Gesamt-Backup oder einzelne Jahres-Backups sichern und wieder laden.</p>
 
 <div class="downloadGrid">
+
 <div class="downloadAction">
 <h3>Gesamtes Analyse-Backup</h3>
-<p>Exportiert alle gespeicherten Jahres-Backups einschließlich Lagerdaten.</p>
-<button class="primary" id="saveBtn">JSON-Backup herunterladen</button>
+<p>Exportiert alle gespeicherten Jahres-Backups einschließlich Lagerdaten und Verkaufsdaten.</p>
+<button class="primary" id="saveBtn">Gesamt-Backup herunterladen</button>
+</div>
+
+<div class="downloadAction">
+<h3>Gesamt-Backup laden</h3>
+<p>Stellt eine zuvor gespeicherte vollständige Analyse-Sicherung wieder her.</p>
+<button id="loadFullBackupBtn">Gesamt-Backup auswählen</button>
+<input class="file" id="fullBackupFile" type="file" accept=".json,application/json">
 </div>
 
 <div class="downloadAction">
@@ -727,6 +780,14 @@ Noch keine Lagerdaten geladen.
 <p>Erstellt eine druckbare Inventurliste aus dem aktuell gespeicherten Lagerbestand.</p>
 <button id="inventoryPdfDownload" class="primary">Inventur-PDF erstellen</button>
 </div>
+
+</div>
+
+<div class="panel" style="margin-top:12px">
+<h2>Einzelne Jahres-Backups</h2>
+<p class="note">Hier kannst du jedes gespeicherte Jahr einzeln herunterladen oder ein vorhandenes Jahres-Backup laden. Andere Jahre bleiben dabei erhalten.</p>
+<div id="downloadYearGrid" class="downloadYearGrid"></div>
+<div class="storageInfo" id="downloadPageStatus"></div>
 </div>
 </div>
 </section>
@@ -748,6 +809,7 @@ Die Jahresauswertung berücksichtigt alle importierten Verkaufsdaten. Der angeze
 <b id="modalTitle">Rechnung</b>
 <div class="actions">
 <button id="download">Herunterladen</button>
+<button id="shareInvoice">Teilen / In Fotos sichern</button>
 <button id="back">Zurück</button>
 </div>
 </div>
@@ -781,6 +843,7 @@ yearBackups:{}
 
 let invoiceData=null;
 let invoiceFileName='Rechnung';
+let invoiceMimeType='image/jpeg';
 
 const DB_NAME='OneByOneFashionAnalyse';
 const DB_VERSION=1;
@@ -845,22 +908,27 @@ req.onerror=()=>reject(req.error);
 
 if(data&&Array.isArray(data.artikel)&&Array.isArray(data.sales)){
 DB=data;
+
 if(!DB.yearBackups||typeof DB.yearBackups!=='object'){
 DB.yearBackups={};
 migrateLegacyData();
 }else{
 rebuildFromYearBackups();
 }
+
 fillYears();
 render();
 renderYearBackupCards();
+renderDownloadYearCards();
 $('#storageStatus').textContent='Gespeicherte Daten wurden geladen.';
 }else{
 renderYearBackupCards();
+renderDownloadYearCards();
 }
 }catch(err){
 $('#storageStatus').textContent='Noch keine gespeicherten Daten vorhanden.';
 renderYearBackupCards();
+renderDownloadYearCards();
 }
 }
 
@@ -974,6 +1042,14 @@ return assigned===+y;
 
 function salesFor(y){
 return validSales().filter(s=>inYear(s,y));
+}
+
+/* Lagerbestand des ausgewählten Jahres */
+function articlesForYear(year){
+if(year==='all')return DB.artikel;
+
+let backup=DB.yearBackups?.[String(year)];
+return backup&&Array.isArray(backup.artikel)?backup.artikel:[];
 }
 
 /*
@@ -1191,6 +1267,8 @@ DB.sales=allSales;
 
 if(latest){
 DB.artikel=latest.artikel;
+}else{
+DB.artikel=[];
 }
 }
 
@@ -1289,10 +1367,39 @@ Object.keys(DB.yearBackups||{}).length
 +' Jahres-Backups gespeichert.';
 }
 
+function renderDownloadYearCards(){
+let years=getBackupYears();
+
+$('#downloadYearGrid').innerHTML=years.map(year=>{
+let backup=DB.yearBackups?.[year];
+let count=backup?.sales?.length||0;
+let articleCount=backup?.artikel?.length||0;
+let exists=!!backup;
+
+return `
+<div class="downloadYearCard">
+<h3>${year}</h3>
+<p>
+${exists
+?count+' Verkaufspositionen · '+articleCount+' Lagerpositionen gespeichert'
+:'Noch kein Jahres-Backup vorhanden'}
+</p>
+<div class="actions">
+<button ${exists?'':'disabled'} data-download-year="${year}">Backup sichern</button>
+<button class="primary" data-load-year="${year}">Backup laden</button>
+</div>
+<input class="file" id="downloadYearFile${year}" type="file" accept=".json,application/json">
+</div>`;
+}).join('');
+
+$('#downloadPageStatus').textContent=
+Object.keys(DB.yearBackups||{}).length+' gespeicherte Jahres-Backups verfügbar.';
+}
+
 function fillYears(){
 let ys=[...new Set([
 ...DB.sales.map(s=>s._analysisYear||dateYear(s.date)),
-...DB.artikel.map(a=>dateYear(a.datum))
+...Object.keys(DB.yearBackups||{}).map(Number)
 ].filter(Boolean))].sort((a,b)=>b-a);
 
 let old=$('#year').value;
@@ -1398,7 +1505,7 @@ let y=$('#year').value;
 let rows=salesFor(y);
 let t=sum(rows);
 
-let items=DB.artikel;
+let items=articlesForYear(y);
 let stockUnits=items.reduce((v,a)=>v+n(a.menge),0);
 let stockValue=items.reduce((v,a)=>v+n(a.menge)*n(a.preis),0);
 
@@ -1623,7 +1730,7 @@ return `
 }
 
 function renderStock(){
-let items=DB.artikel;
+let items=articlesForYear($('#year').value);
 let qty=items.reduce((a,x)=>a+n(x.menge),0);
 let value=items.reduce((a,x)=>a+n(x.menge)*n(x.preis),0);
 
@@ -1647,17 +1754,19 @@ ${items.map(a=>`
 </div>
 <div class="itemvalue">${n(a.menge)} Stück<small>${money(n(a.menge)*n(a.preis))} Warenwert</small></div>
 </div>
-`).join('')}
+`).join('')||'<div class="empty">Für dieses Jahr sind keine Lagerdaten vorhanden.</div>'}
 </div>`;
 }
 
 function createInventoryPDF(){
-if(!DB.artikel.length){
-alert('Es sind keine Lagerartikel vorhanden.');
+let items=articlesForYear($('#year').value);
+
+if(!items.length){
+alert('Für das ausgewählte Jahr sind keine Lagerartikel vorhanden.');
 return;
 }
 
-let rows=DB.artikel.map(a=>`
+let rows=items.map(a=>`
 <tr>
 <td>${esc(a.artnr||'')}</td>
 <td>${esc(a.name||'')}</td>
@@ -1665,7 +1774,7 @@ let rows=DB.artikel.map(a=>`
 <td>${esc(a.zustand||'')}</td>
 <td>${n(a.menge)}</td>
 <td style="height:28px"></td>
-<td>${esc(a.ort||'')}</td>
+<td></td>
 <td style="height:28px"></td>
 </tr>
 `).join('');
@@ -1673,7 +1782,7 @@ let rows=DB.artikel.map(a=>`
 let win=window.open('','_blank');
 
 if(!win){
-alert('Bitte erlaube Pop-ups, um das Inventur-PDF zu erstellen.');
+alert('Bitte erlaube Pop-ups, um die Inventuransicht zu öffnen.');
 return;
 }
 
@@ -1683,19 +1792,62 @@ win.document.write(`
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OneByOneFashion · Inventur</title>
 <style>
-@page{size:A4 landscape;margin:12mm}
-body{font-family:Arial,sans-serif;color:#111;font-size:10px}
+*{box-sizing:border-box}
+body{
+font-family:Arial,sans-serif;
+color:#111;
+font-size:10px;
+margin:0;
+padding:14px;
+}
+.printToolbar{
+display:flex;
+gap:10px;
+align-items:center;
+padding:10px;
+margin-bottom:15px;
+background:#edf1f4;
+border:1px solid #ccd4dc;
+border-radius:8px;
+}
+.printToolbar button{
+appearance:none;
+border:0;
+border-radius:7px;
+padding:11px 16px;
+font-size:14px;
+font-weight:bold;
+cursor:pointer;
+background:#1b2935;
+color:#fff;
+}
+.printToolbar button.primary{
+background:#159b65;
+color:#fff;
+}
 h1{font-size:19px;margin-bottom:5px}
 p{margin:4px 0 12px}
 table{width:100%;border-collapse:collapse}
 th,td{border:1px solid #555;padding:5px;text-align:left}
 th{background:#eee}
 .sign{margin-top:18px;display:flex;justify-content:space-between}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+body{padding:0}
+.printToolbar{display:none!important}
+}
 </style>
 </head>
 <body>
+<div class="printToolbar">
+<button onclick="window.close()">← Zurück zur App</button>
+<button class="primary" onclick="window.print()">Drucken / iPhone-Druckoptionen</button>
+</div>
+
+<div id="printArea">
 <h1>OneByOneFashion – Inventur</h1>
 <p>Inventurdatum: ____________________ &nbsp;&nbsp;&nbsp; Geprüft von: ____________________</p>
 <table>
@@ -1711,9 +1863,7 @@ th{background:#eee}
 <span>Unterschrift: ______________________________</span>
 <span>Datum: __________________</span>
 </div>
-<script>
-window.onload=function(){setTimeout(function(){window.print();},300);};
-<\/script>
+</div>
 </body>
 </html>
 `);
@@ -1731,6 +1881,7 @@ $('#salesContent').textContent='Noch keine Verkaufsdaten geladen.';
 $('#bestContent').textContent='Noch keine Verkaufsdaten geladen.';
 $('#stockContent').textContent='Noch keine Lagerdaten geladen.';
 $('#status').textContent='Noch kein Backup geladen';
+renderCompare();
 return;
 }
 
@@ -1757,6 +1908,7 @@ x.classList.toggle('active',x.id===page);
 });
 
 if(page==='backups')renderYearBackupCards();
+if(page==='downloads')renderDownloadYearCards();
 }
 
 document.querySelectorAll('[data-page]').forEach(b=>{
@@ -1785,11 +1937,12 @@ storeYearBackup(year,data);
 fillYears();
 render();
 renderYearBackupCards();
+renderDownloadYearCards();
 
 let saved=await saveDatabase();
 
 alert(
-'Backup für '+year+' wurde '+(DB.yearBackups[year]?'gespeichert':'geladen')+'.\n\n'+
+'Backup für '+year+' wurde gespeichert.\n\n'+
 'Verkaufspositionen: '+data.sales.length+'\n'+
 'Lagerpositionen: '+data.artikel.length+'\n\n'+
 'Alle anderen Jahres-Backups bleiben erhalten.\n\n'+
@@ -1832,6 +1985,73 @@ a.click();
 a.remove();
 
 setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function downloadYearBackup(year){
+let backup=DB.yearBackups?.[String(year)];
+
+if(!backup){
+alert('Für '+year+' ist kein Backup gespeichert.');
+return;
+}
+
+let data={
+artikel:backup.artikel||[],
+sales:backup.sales||[]
+};
+
+downloadBlob(
+JSON.stringify(data,null,2),
+'OneByOneFashion_Backup_'+year+'.json',
+'application/json'
+);
+}
+
+async function importFullBackup(file){
+if(!file)return;
+
+try{
+let data=JSON.parse(await file.text());
+
+if(!data||typeof data!=='object'){
+throw new Error('Die Datei ist kein gültiges Backup.');
+}
+
+if(data.yearBackups&&typeof data.yearBackups==='object'){
+if(!Array.isArray(data.artikel)||!Array.isArray(data.sales)){
+throw new Error('Das Gesamt-Backup ist unvollständig.');
+}
+DB=data;
+rebuildFromYearBackups();
+}else if(Array.isArray(data.artikel)&&Array.isArray(data.sales)){
+DB={
+artikel:data.artikel,
+sales:data.sales,
+yearBackups:{}
+};
+migrateLegacyData();
+}else{
+throw new Error('Die Datei enthält keine gültigen Backup-Daten.');
+}
+
+fillYears();
+render();
+renderYearBackupCards();
+renderDownloadYearCards();
+
+let saved=await saveDatabase();
+
+alert(
+'Gesamt-Backup wurde geladen.\n\n'+
+'Gespeicherte Jahres-Backups: '+Object.keys(DB.yearBackups||{}).length+'\n'+
+'Verkaufspositionen: '+DB.sales.length+'\n'+
+'Lagerpositionen: '+DB.artikel.length+'\n\n'+
+(saved?'Die Daten wurden lokal gespeichert.':'Achtung: Die lokale Speicherung ist fehlgeschlagen.')
+);
+
+}catch(err){
+alert('Das Gesamt-Backup konnte nicht geladen werden:\n'+err.message);
+}
 }
 
 function csvCell(value){
@@ -1904,7 +2124,9 @@ downloadBlob(
 );
 }
 
-$('#year').onchange=render;
+$('#year').onchange=()=>{
+render();
+};
 
 $('#compareYears').addEventListener('change',renderCompare);
 
@@ -1921,12 +2143,54 @@ invoiceFileName='Rechnung_'+(s.invoiceNr||s.id||Date.now());
 $('#modalTitle').textContent='Rechnung · '+(s.invoiceNr||s.name||'');
 
 if(invoiceData.startsWith('data:image')){
-$('#modalBody').innerHTML=`<img src="${invoiceData}" alt="Rechnung">`;
+let mime=invoiceData.match(/^data:([^;]+)/)?.[1]||'image/jpeg';
+invoiceMimeType=mime;
+
+$('#modalBody').innerHTML=`
+<img
+src="${invoiceData}"
+alt="Rechnung"
+id="invoiceImage"
+draggable="true"
+>
+<p class="note" style="text-align:center;margin-top:10px">
+Auf dem iPhone kannst du das Bild über „Teilen / In Fotos sichern“ speichern.
+</p>`;
+}else if(invoiceData.startsWith('data:application/pdf')){
+invoiceMimeType='application/pdf';
+$('#modalBody').innerHTML=`
+<iframe
+src="${invoiceData}"
+title="Rechnung"
+style="width:100%;height:70vh;border:0;background:#fff"
+></iframe>`;
 }else{
-$('#modalBody').innerHTML='<p class="note">Dieses Rechnungsformat kann nicht als Bild angezeigt werden.</p>';
+$('#modalBody').innerHTML='<p class="note">Dieses Rechnungsformat kann nicht direkt als Bild angezeigt werden. Du kannst versuchen, die Datei herunterzuladen.</p>';
 }
 
 $('#modal').classList.add('open');
+return;
+}
+
+let downloadYearButton=e.target.closest('[data-download-year]');
+if(downloadYearButton){
+downloadYearBackup(downloadYearButton.dataset.downloadYear);
+return;
+}
+
+let loadYearButton=e.target.closest('[data-load-year]');
+if(loadYearButton){
+let year=loadYearButton.dataset.loadYear;
+let input=$('#downloadYearFile'+year);
+
+if(input){
+input.onchange=async()=>{
+let file=input.files?.[0];
+if(file)await importYearBackup(year,file);
+input.value='';
+};
+input.click();
+}
 return;
 }
 
@@ -1950,31 +2214,82 @@ invoiceData=null;
 $('#download').onclick=()=>{
 if(!invoiceData)return;
 
+let extension='jpg';
+
+if(invoiceMimeType==='image/png')extension='png';
+else if(invoiceMimeType==='image/webp')extension='webp';
+else if(invoiceMimeType==='application/pdf')extension='pdf';
+
 let a=document.createElement('a');
 a.href=invoiceData;
-a.download=invoiceFileName+'.jpg';
+a.download=invoiceFileName+'.'+extension;
 document.body.appendChild(a);
 a.click();
 a.remove();
 };
 
-$('#saveBtn').onclick=()=>{
-let blob=new Blob(
-[JSON.stringify(DB)],
-{type:'application/json'}
+$('#shareInvoice').onclick=async()=>{
+if(!invoiceData)return;
+
+try{
+let response=await fetch(invoiceData);
+let blob=await response.blob();
+
+let extension='jpg';
+if(blob.type==='image/png')extension='png';
+else if(blob.type==='image/webp')extension='webp';
+else if(blob.type==='application/pdf')extension='pdf';
+
+let file=new File(
+[blob],
+invoiceFileName+'.'+extension,
+{type:blob.type||invoiceMimeType}
 );
 
-let u=URL.createObjectURL(blob);
+if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+await navigator.share({
+files:[file],
+title:invoiceFileName
+});
+}else{
+let url=URL.createObjectURL(blob);
 let a=document.createElement('a');
-
-a.href=u;
-a.download='OneByOneFashion_Analyse_Backup.json';
-
+a.href=url;
+a.download=invoiceFileName+'.'+extension;
 document.body.appendChild(a);
 a.click();
 a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+}catch(err){
+if(err.name!=='AbortError'){
+alert('Das Teilen der Rechnung war nicht möglich. Bitte nutze den Button „Herunterladen“.');
+}
+}
+};
 
-setTimeout(()=>URL.revokeObjectURL(u),1000);
+$('#saveBtn').onclick=()=>{
+let backupData={
+...DB,
+exportedAt:new Date().toISOString(),
+appName:'OneByOneFashion Analyse'
+};
+
+downloadBlob(
+JSON.stringify(backupData,null,2),
+'OneByOneFashion_Analyse_Gesamtbackup.json',
+'application/json'
+);
+};
+
+$('#loadFullBackupBtn').onclick=()=>{
+$('#fullBackupFile').click();
+};
+
+$('#fullBackupFile').onchange=async()=>{
+let file=$('#fullBackupFile').files?.[0];
+if(file)await importFullBackup(file);
+$('#fullBackupFile').value='';
 };
 
 $('#salesCsvBtn').onclick=downloadSalesCSV;
@@ -1984,6 +2299,7 @@ $('#yearCsvBtn').onclick=downloadYearCSV;
 (async()=>{
 await loadDatabase();
 renderYearBackupCards();
+renderDownloadYearCards();
 })();
 </script>
 </body>
