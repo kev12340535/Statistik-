@@ -379,11 +379,15 @@ background:#3a2024;
 
 .file{
 position:fixed;
-left:-9999px;
+left:0;
 top:0;
-width:1px;
-height:1px;
-opacity:0;
+width:4px;
+height:4px;
+opacity:.001;
+border:0;
+padding:0;
+background:transparent;
+pointer-events:none;
 }
 
 .empty{
@@ -843,6 +847,7 @@ yearBackups:{}
 };
 
 let activeUploadYear=null;
+let uploadBusy=false;
 let invoiceData=null;
 let invoiceFileName='Rechnung';
 let invoiceMimeType='image/jpeg';
@@ -1985,30 +1990,34 @@ b.onclick=()=>showPage(b.dataset.page);
 
 function readFileAsText(file){
 return new Promise((resolve,reject)=>{
+const fallbackReader=()=>{
+try{
+const reader=new FileReader();
+reader.onload=()=>resolve(String(reader.result||''));
+reader.onerror=()=>reject(new Error('Datei konnte nicht gelesen werden.'));
+reader.readAsText(file,'UTF-8');
+}catch(e){
+reject(new Error('Datei konnte nicht gelesen werden.'));
+}
+};
+
 if(file&&typeof file.text==='function'){
-file.text().then(resolve).catch(()=>{
-const reader=new FileReader();
-reader.onload=()=>resolve(String(reader.result||''));
-reader.onerror=()=>reject(new Error('Datei konnte nicht gelesen werden.'));
-reader.readAsText(file,'UTF-8');
-});
+file.text().then(resolve).catch(fallbackReader);
 }else{
-const reader=new FileReader();
-reader.onload=()=>resolve(String(reader.result||''));
-reader.onerror=()=>reject(new Error('Datei konnte nicht gelesen werden.'));
-reader.readAsText(file,'UTF-8');
+fallbackReader();
 }
 });
 }
 
 async function importYearBackup(year,file){
-if(!file)return;
+if(!file||!year||uploadBusy)return;
+uploadBusy=true;
 
-$('#backupPageStatus').textContent='Backup für '+year+' wird eingelesen …';
+$('#backupPageStatus').textContent='Datei „'+(file.name||'')+'“ für '+year+' wird eingelesen …';
 
 try{
 let textContent=await readFileAsText(file);
-let data=JSON.parse(textContent.replace(/^\uFEFF/,'').trim());
+let data=JSON.parse(String(textContent||'').replace(/^\uFEFF/,'').trim());
 
 if(!data||typeof data!=='object'){
 throw new Error('Die ausgewählte Datei enthält keine gültigen JSON-Daten.');
@@ -2057,26 +2066,54 @@ alert(
 }catch(err){
 alert('Importfehler für '+year+':\n\n'+err.message);
 $('#backupPageStatus').textContent='Import fehlgeschlagen: '+err.message;
+}finally{
+uploadBusy=false;
 }
 }
+
+function triggerYearUpload(year){
+activeUploadYear=String(year);
+let input=$('#sharedYearFile');
+$('#backupPageStatus').textContent='Dateiauswahl für '+year+' wird geöffnet …';
+try{
+input.value='';
+}catch(e){}
+input.click();
+}
+
+async function consumeSelectedYearFile(input){
+let files=input.files;
+let file=files&&files.length?files[0]:null;
+let year=activeUploadYear;
+if(!file||!year)return;
+activeUploadYear=null;
+try{input.value='';}catch(e){}
+await importYearBackup(year,file);
+}
+
+$('#sharedYearFile').addEventListener('change',e=>{
+consumeSelectedYearFile(e.target);
+});
+
+$('#sharedYearFile').addEventListener('input',e=>{
+consumeSelectedYearFile(e.target);
+});
+
+window.addEventListener('focus',()=>{
+setTimeout(()=>{
+let input=$('#sharedYearFile');
+if(input&&input.files&&input.files.length&&activeUploadYear){
+consumeSelectedYearFile(input);
+}else if(activeUploadYear){
+$('#backupPageStatus').textContent='Keine Datei für '+activeUploadYear+' ausgewählt.';
+}
+},350);
+});
 
 $('#yearBackupGrid').addEventListener('click',e=>{
 let button=e.target.closest('[data-upload-year]');
 if(!button)return;
-
-activeUploadYear=button.dataset.uploadYear;
-let input=$('#sharedYearFile');
-input.value='';
-input.click();
-});
-
-$('#sharedYearFile').addEventListener('change',async e=>{
-let file=e.target.files&&e.target.files[0];
-let year=activeUploadYear;
-activeUploadYear=null;
-e.target.value='';
-if(!file||!year)return;
-await importYearBackup(year,file);
+triggerYearUpload(button.dataset.uploadYear);
 });
 
 function downloadBlob(content,fileName,type){
@@ -2118,7 +2155,7 @@ if(!file)return;
 
 try{
 let raw=await readFileAsText(file);
-let data=JSON.parse(raw.replace(/^\uFEFF/,'').trim());
+let data=JSON.parse(String(raw||'').replace(/^\uFEFF/,'').trim());
 
 if(!data||typeof data!=='object'){
 throw new Error('Die Datei ist kein gültiges Backup.');
@@ -2287,10 +2324,7 @@ return;
 
 let loadYearButton=e.target.closest('[data-load-year]');
 if(loadYearButton){
-activeUploadYear=loadYearButton.dataset.loadYear;
-let input=$('#sharedYearFile');
-input.value='';
-input.click();
+triggerYearUpload(loadYearButton.dataset.loadYear);
 return;
 }
 
