@@ -737,7 +737,7 @@ let limitDate=forecastDate(cy.rev,25000,dailyRevenue,today);
 let remainWarning=Math.max(0,24000-cy.rev);
 let remainLimit=Math.max(0,25000-cy.rev);
 let pct=Math.min(100,cy.rev/25000*100);
-let warning=cy.rev>=24000?'bad':'good';
+let warning=cy.rev>=24000?'bad':cy.rev>=22000?'warn':'good';
 let hasCurrentData=cyRows.length>0;
 let selectedYears=getYears();
 let isPartial=y==='all'?'Alle importierten Jahre':`Jahr ${y}`;
