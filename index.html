@@ -900,8 +900,10 @@ let first=rows[0]||s;
 let items=rows.map(x=>{
 let qty=Math.max(1,n(x.qty));
 let total=invoiceAmount(x.total);
-let name=x.name||matchItem(x)?.name||'Artikel';
-return {artnr:x.artnr||'',name,qty,unit:total/qty,total};
+let matched=matchItem(x);
+let name=x.name||matched?.name||'Artikel';
+let size=x.groesse||x.groesseVerkauft||x.size||matched?.groesse||matched?.größe||'';
+return {artnr:x.artnr||matched?.artnr||'',name,size,qty,unit:total/qty,total};
 });
 return {
 invoiceNr:first.invoiceNr||('V-'+Date.now()),
@@ -916,10 +918,10 @@ invoiceNr:first.invoiceNr||('V-'+Date.now()),
 
 function salesInvoiceHtml(d){
 let address=esc(d.address||'').replace(/\n/g,'<br>');
-let rows=(d.items||[]).map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.artnr)}</b> ${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.unit)}</td><td>${money(x.total)}</td></tr>`).join('');
+let rows=(d.items||[]).map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.artnr)}</b> ${esc(x.name)}${x.size?`<br><small>Größe: ${esc(x.size)}</small>`:''}</td><td>${x.qty}</td><td>${money(x.unit)}</td><td>${money(x.total)}</td></tr>`).join('');
 return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rechnung ${esc(d.invoiceNr)}</title><style>
-*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif;font-size:12pt}.toolbar{padding:12px;text-align:right;background:#eee}.toolbar button{padding:10px 16px}.paper{width:210mm;min-height:297mm;margin:auto;padding:16mm 16mm 14mm;position:relative}.top{display:flex;justify-content:space-between;gap:12mm}.brand{font-size:24pt;font-weight:bold}.tag{color:#777;margin-top:8px}.meta{text-align:right;line-height:1.55}.sender{margin-top:17mm;color:#777;text-decoration:underline;font-size:9pt}.customer{margin-top:5mm;line-height:1.5;min-height:35mm}.heading{font-size:25pt;margin:12mm 0 4mm;border-bottom:2px solid #111;padding-bottom:4mm}table{width:100%;border-collapse:collapse}th{text-align:left;color:#555;border-bottom:1px solid #777;padding:3mm 1mm}td{padding:4mm 1mm;border-bottom:2px solid #111;vertical-align:top}.qty{text-align:center}.price{text-align:right}.total{display:flex;justify-content:flex-end;gap:25mm;font-size:16pt;font-weight:bold;margin-top:5mm}.notes{margin-top:18mm;line-height:1.55}.platform{margin-top:5mm;background:#eee;padding:5mm;border-radius:3mm;color:#555}.foot{position:absolute;bottom:10mm;left:16mm;right:16mm;border-top:1px solid #ccc;padding-top:4mm;text-align:center;color:#888;font-size:9pt;line-height:1.5}@media print{.toolbar{display:none}.paper{margin:0;width:210mm;min-height:297mm}}
-</style></head><body><div class="toolbar"><button onclick="window.print()">PDF speichern / Drucken</button></div><main class="paper"><div class="top"><div><div class="brand">ONEBYONEFASHION</div><div class="tag">Wenn Kleidung kleidet!</div></div><div class="meta">Rechnungsnr.: ${esc(d.invoiceNr)}<br>Rechnungsdatum: ${esc(d.date)}<br>Lieferdatum: ${esc(d.deliveryDate)}</div></div><div class="sender">Prof.-Deubel-Str. 6, 98693 Ilmenau</div><div class="customer">${address}</div><h1 class="heading">Rechnung</h1><table><thead><tr><th>#</th><th>ARTIKEL</th><th class="qty">MGE.</th><th class="price">EINZEL</th><th class="price">GESAMT</th></tr></thead><tbody>${rows}</tbody></table><div class="total"><span>Gesamtbetrag</span><span>${money(d.total)}</span></div><div class="notes">Der Rechnungsbetrag wurde bereits beglichen.<br>Es liegt aufgrund des Kleinunternehmerstatus nach § 19 UStG eine Umsatzsteuerbefreiung vor.<br>Das Rechnungsdatum entspricht dem Lieferdatum.<br>Wir bedanken uns für den Auftrag und die angenehme Zusammenarbeit.</div><div class="platform">Verkauf über ${esc(d.platform||'')}</div><footer class="foot">Geschäftsführer: Kevin Nagel<br>Email: OneByOneFashion@myyahoo.com<br>Ust.-Id.-Nr: DE359019064</footer></main></body></html>`;
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif;font-size:12pt}.paper{width:min(100%,210mm);min-height:297mm;margin:0 auto;padding:16mm 16mm 14mm;position:relative;overflow-wrap:anywhere}.top{display:flex;justify-content:space-between;gap:12mm}.brand{font-size:24pt;font-weight:bold}.tag{color:#777;margin-top:8px}.meta{text-align:right;line-height:1.55}.sender{margin-top:17mm;color:#777;text-decoration:underline;font-size:9pt}.customer{margin-top:5mm;line-height:1.5;min-height:35mm}.heading{font-size:25pt;margin:12mm 0 4mm;border-bottom:2px solid #111;padding-bottom:4mm}table{width:100%;border-collapse:collapse}th{text-align:left;color:#555;border-bottom:1px solid #777;padding:3mm 1mm}td{padding:4mm 1mm;border-bottom:2px solid #111;vertical-align:top}.qty{text-align:center}.price{text-align:right}.total{display:flex;justify-content:flex-end;gap:25mm;font-size:16pt;font-weight:bold;margin-top:5mm}.notes{margin-top:18mm;line-height:1.55}.platform{margin-top:5mm;background:#eee;padding:5mm;border-radius:3mm;color:#555}.foot{position:absolute;bottom:10mm;left:16mm;right:16mm;border-top:1px solid #ccc;padding-top:4mm;text-align:center;color:#888;font-size:9pt;line-height:1.5}@media(max-width:600px){body{font-size:10pt}.paper{width:100%;min-height:0;padding:24px 16px 110px}.top{gap:12px;flex-wrap:wrap}.brand{font-size:19pt}.meta{text-align:left;font-size:9pt}.sender{margin-top:32px}.customer{min-height:0;margin-bottom:30px}.heading{font-size:21pt;margin:30px 0 14px}table{table-layout:fixed;font-size:8pt}th,td{padding:8px 3px;overflow-wrap:anywhere}.total{gap:15px;font-size:13pt}.notes{margin-top:35px;font-size:9pt}.platform{padding:10px}.foot{left:16px;right:16px;bottom:16px}}@media print{.paper{margin:0;width:210mm;min-height:297mm;padding:16mm 16mm 14mm}}
+</style></head><body><main class="paper"><div class="top"><div><div class="brand">ONEBYONEFASHION</div><div class="tag">Wenn Kleidung kleidet!</div></div><div class="meta">Rechnungsnr.: ${esc(d.invoiceNr)}<br>Rechnungsdatum: ${esc(d.date)}<br>Lieferdatum: ${esc(d.deliveryDate)}</div></div><div class="sender">Prof.-Deubel-Str. 6, 98693 Ilmenau</div><div class="customer">${address}</div><h1 class="heading">Rechnung</h1><table><thead><tr><th>#</th><th>ARTIKEL</th><th class="qty">MGE.</th><th class="price">EINZEL</th><th class="price">GESAMT</th></tr></thead><tbody>${rows}</tbody></table><div class="total"><span>Gesamtbetrag</span><span>${money(d.total)}</span></div><div class="notes">Der Rechnungsbetrag wurde bereits beglichen.<br>Es liegt aufgrund des Kleinunternehmerstatus nach § 19 UStG eine Umsatzsteuerbefreiung vor.<br>Das Rechnungsdatum entspricht dem Lieferdatum.<br>Wir bedanken uns für den Auftrag und die angenehme Zusammenarbeit.</div><div class="platform">Verkauf über ${esc(d.platform||'')}</div><footer class="foot">Geschäftsführer: Kevin Nagel<br>Email: OneByOneFashion@myyahoo.com<br>Ust.-Id.-Nr: DE359019064</footer></main></body></html>`;
 }
 
 async function openSalesInvoice(id){
@@ -1025,20 +1027,24 @@ invoiceHtml=null;
 }
 
 async function shareInvoice(){
+try{
 if(invoiceHtml){
-let frame=$('#salesInvoiceFrame');
-try{frame?.contentWindow?.focus();frame?.contentWindow?.print()}catch(err){alert('Bitte öffne die Rechnung und nutze die Druckfunktion deines Browsers.')}
+let blob=new Blob([invoiceHtml],{type:'text/html;charset=utf-8'});
+let file=new File([blob],invoiceFileName+'.html',{type:'text/html'});
+if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+await navigator.share({files:[file],title:invoiceFileName});
+}else downloadBlob(blob,invoiceFileName+'.html');
 return;
 }
 if(!invoiceData){alert('Keine Rechnung zum Teilen geöffnet.');return}
-try{
 let response=await fetch(invoiceData.startsWith('data:')?invoiceData:`data:${invoiceMimeType};base64,${invoiceData}`);
 let blob=await response.blob();
-let file=new File([blob],invoiceFileName+'.jpg',{type:blob.type||invoiceMimeType});
-if(navigator.canShare&&navigator.canShare({files:[file]})){
+let extension=(blob.type||invoiceMimeType).includes('pdf')?'pdf':(blob.type||invoiceMimeType).includes('png')?'png':'jpg';
+let file=new File([blob],invoiceFileName+'.'+extension,{type:blob.type||invoiceMimeType});
+if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
 await navigator.share({files:[file],title:invoiceFileName});
-}else downloadBlob(blob,invoiceFileName+'.jpg');
-}catch(err){alert('Die Rechnung konnte nicht geteilt werden: '+err.message)}
+}else downloadBlob(blob,invoiceFileName+'.'+extension);
+}catch(err){if(err.name!=='AbortError')alert('Die Rechnung konnte nicht geteilt werden: '+err.message)}
 }
 
 function rebuildFromImport(data){
