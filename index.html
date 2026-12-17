@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="de">
 <head>
@@ -218,7 +217,7 @@ body *{visibility:hidden!important}
 </section>
 
 <section class="page" id="downloads">
-<div class="panel">
+  <div class="panel">
 <h2>Downloads und Exporte</h2>
 <p class="note">Hier kannst du ein Gesamt-Backup oder einzelne Jahres-Backups sichern und wieder laden.</p>
 <div class="downloadGrid">
@@ -325,7 +324,7 @@ return dbPromise;
 }
 
 /*
- * NEU: In IndexedDB werden die Jahres-Backups als einzige Datenquelle gespeichert.
+ * In IndexedDB werden die Jahres-Backups als einzige Datenquelle gespeichert.
  * DB.artikel und DB.sales sind abgeleitete Ansichten und werden nicht nochmals
  * zusätzlich in IndexedDB abgelegt.
  *
@@ -438,7 +437,7 @@ return x.replace(/\b(kids|kid|kinder)\b/g,'kids')
 .replace(/\b(ski und freizeit|ski freizeit)\b/g,'ski freizeit')
 .replace(/\b(jacke|freizeitjacke)\b/g,'jacke')
 .replace(/\b(dorian b|dorian)\b/g,'dorian')
-.replace(/\s+/g,' ').trim();
+  .replace(/\s+/g,' ').trim();
 }
 
 function similar(a,b){
@@ -557,7 +556,7 @@ return [s.invoiceNr||'',s.date||'',s.artnr||'',s.qty||'',s.name||'',s.total||'']
 }
 
 /*
- * NEU: Die Verkaufsobjekte werden nicht mehr mit {...s} kopiert.
+ * Die Verkaufsobjekte werden nicht mehr mit {...s} kopiert.
  * Stattdessen werden sie direkt aus dem Jahres-Backup referenziert.
  * Dadurch liegen die großen invoiceImg-Strings nicht nochmals in
  * separat erzeugten Verkaufsobjekten.
@@ -634,7 +633,7 @@ $('#yearBackupGrid').innerHTML=years.map(year=>{
 let backup=DB.yearBackups?.[year];
 let count=backup?.sales?.length||0;
 let imported=backup?.importedAt?new Date(backup.importedAt).toLocaleString('de-DE'):'Noch kein Backup vorhanden';
-return `<div class="yearCard"><h3>${year}</h3><div class="yearMeta">${backup?count+' Verkaufspositionen gespeichert':'Noch kein Backup gespeichert'}<br>${esc(imported)}</div><button type="button" class="${backup?'':'primary'}" data-upload-year="${year}">${backup?'Backup ersetzen':'JSON-Backup laden'}</button></div>`;
+return `<div class="yearCard"><h3>${year}</h3><div class="yearMeta">${backup?count+' Verkaufspositionen gespeichert':'Noch kein Backup gespeichert'}<br>${esc(imported)}</div><button type="button" class="${backup?'':'primary'}" data-upload-year="${year}">${backup?'Backup '+year+' erneut hochladen':'JSON-Backup laden'}</button></div>`;
 }).join('');
 $('#backupPageStatus').textContent=Object.keys(DB.yearBackups||{}).length+' Jahres-Backups gespeichert.';
 }
@@ -658,7 +657,7 @@ $('#year').innerHTML='<option value="all">Alle Jahre</option>'+ys.map(y=>`<optio
 if(old==='all'||ys.includes(+old))$('#year').value=old;
 else{let now=new Date().getFullYear();$('#year').value=ys.includes(now)?String(now):'all'}
 renderComparePicker(ys);
-}
+  }
 
 function renderComparePicker(years){
 let selected=new Set([...document.querySelectorAll('#compareYears input:checked')].map(x=>x.value));
@@ -788,7 +787,11 @@ if(value===null||value===undefined)return '';
 if(typeof value==='number'&&Number.isFinite(value))return String(value)+' '+String(value).replace('.',',');
 if(typeof value==='object'){
 if(Array.isArray(value))return value.map(searchText).join(' ');
-return Object.values(value).map(searchText).join(' ');
+/* Bilddaten niemals in die Suchtexte/DOM übernehmen: Die Base64-Bilder
+   können bei großen Backups über 150 MB zusätzlichen Speicher belegen. */
+return Object.entries(value)
+.filter(([key])=>!/(bild|image|photo|invoiceImg|rechnungImg)/i.test(key))
+.map(([,entry])=>searchText(entry)).join(' ');
 }
 let s=String(value);
 return s+' '+s.replace(/,/g,'.')+' '+s.replace(/\./g,',');
@@ -989,11 +992,14 @@ else fallbackReader();
 async function importYearBackup(year,file){
 if(!file||!year||uploadBusy)return;
 uploadBusy=true;
-$('#backupPageStatus').textContent='Datei „'+(file.name||'')+'“ für '+year+' wird eingelesen …';
+$('#backupPageStatus').textContent='Datei „'+(file.name||'')+'“ ('+(file.size/1024/1024).toFixed(1)+' MB) für '+year+' wird eingelesen …';
 try{
 let textContent=await readFileAsText(file);
-let data=JSON.parse(String(textContent||'').replace(/^\uFEFF/,'').trim());
-if(!data||typeof data!=='object')throw new Error('Die ausgewählte Datei enthält keine gültigen JSON-Daten.');
+$('#backupPageStatus').textContent='JSON wird geprüft und vorbereitet …';
+let data;
+try{data=JSON.parse(String(textContent||'').replace(/^\uFEFF/,'').trim());}
+finally{textContent=null;}
+if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Die ausgewählte Datei enthält keine gültigen JSON-Daten.');
 let container=data.data||data.db||data.backup||data;
 let articles=Array.isArray(data.artikel)?data.artikel:
 Array.isArray(data.articles)?data.articles:
@@ -1004,19 +1010,26 @@ Array.isArray(data.verkaeufe)?data.verkaeufe:
 Array.isArray(data.verkäufe)?data.verkäufe:
 Array.isArray(container?.sales)?container.sales:
 Array.isArray(container?.verkaeufe)?container.verkaeufe:null;
+if(!articles||!sales)throw new Error('Die Datei enthält nicht die erwarteten Datenfelder „artikel“ und „sales“.');
 
-if(!articles||!sales){
-throw new Error('Die Datei wurde geöffnet, enthält aber nicht die erwarteten Datenfelder „artikel“ und „sales“. Bitte wähle eine JSON-Sicherung deiner Lager-App.');
-}
-
+const previous=DB.yearBackups?.[String(year)];
 storeYearBackup(year,{artikel:articles,sales:sales});
+$('#backupPageStatus').textContent='Import erkannt. '+sales.length+' Verkäufe und '+articles.length+' Lagerpositionen werden dauerhaft gespeichert …';
+/* Der große JSON-Text ist bereits freigegeben, bevor IndexedDB die Daten kopiert. */
+await new Promise(resolve=>setTimeout(resolve,0));
+let saved=await saveDatabase();
+if(!saved){
+if(previous)DB.yearBackups[String(year)]=previous;
+else delete DB.yearBackups[String(year)];
+rebuildFromYearBackups();
+throw new Error('Die Daten konnten nicht dauerhaft im iPhone gespeichert werden. Prüfe den freien Gerätespeicher. Das bisherige Jahres-Backup wurde nicht ersetzt.');
+}
 fillYears();
 render();
 renderYearBackupCards();
 renderDownloadYearCards();
-
-let saved=await saveDatabase();
-alert('Backup für '+year+' wurde erfolgreich eingelesen.\n\nVerkaufspositionen: '+sales.length+'\nLagerpositionen: '+articles.length+'\n\nAlle anderen Jahres-Backups bleiben erhalten.\n\n'+(saved?'Daten wurden lokal gespeichert.':'Achtung: Lokale Speicherung fehlgeschlagen.'));
+$('#backupPageStatus').textContent='Backup '+year+' erfolgreich gespeichert. Du kannst es jederzeit erneut hochladen.';
+alert('Backup für '+year+' wurde erfolgreich eingelesen und gespeichert.\n\nVerkaufspositionen: '+sales.length+'\nLagerpositionen: '+articles.length+'\n\nAlle anderen Jahres-Backups bleiben erhalten.');
 }catch(err){
 alert('Importfehler für '+year+':\n\n'+err.message);
 $('#backupPageStatus').textContent='Import fehlgeschlagen: '+err.message;
@@ -1032,7 +1045,7 @@ input.click();
 }
 
 /*
- * NEU: Das Dateifeld wird nur über "change" verarbeitet.
+ * Das Dateifeld wird nur über "change" verarbeitet.
  * Der zusätzliche input-Listener und der verzögerte window-focus-Listener
  * wurden entfernt, damit dieselbe große Datei auf iOS nicht doppelt
  * eingelesen wird.
@@ -1084,7 +1097,7 @@ downloadBlob(JSON.stringify(data),'OneByOneFashion_Backup_'+year+'.json','applic
 }
 
 /* Gesamt-JSON-Import: bisherige Daten werden erst nach Prüfung ersetzt. */
-async function importFullBackup(file){
+  async function importFullBackup(file){
 if(!file)return;
 if(!confirm('ACHTUNG: Das Laden dieser JSON-Datei ersetzt ALLE bisher gespeicherten Daten der Analyse-App.\n\nDeine bisherigen Jahres-Backups und Verkaufsdaten werden überschrieben.\n\nMöchtest du fortfahren?'))return;
 if(uploadBusy)return;
@@ -1092,7 +1105,9 @@ uploadBusy=true;
 try{
 $('#storageStatus').textContent='JSON-Datei wird eingelesen und geprüft …';
 let raw=await readFileAsText(file);
-let data=JSON.parse(String(raw||'').replace(/^\uFEFF/,'').trim());
+let data;
+try{data=JSON.parse(String(raw||'').replace(/^\uFEFF/,'').trim());}
+finally{raw=null;}
 if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Die Datei ist kein gültiges JSON-Gesamtbackup.');
 let newDB;
 
@@ -1223,7 +1238,7 @@ try{window.print()}catch(e){alert('Das Teilen der Rechnung war nicht möglich. B
 };
 
 /*
- * NEU: Gesamt-Export ohne doppelte Kopie der abgeleiteten DB.sales-Liste.
+ * Gesamt-Export ohne doppelte Kopie der abgeleiteten DB.sales-Liste.
  * Die Jahres-Backups bleiben vollständig erhalten und enthalten alle Bilder.
  * Das Format ist weiterhin mit dem Gesamt-Import dieser App kompatibel.
  */
