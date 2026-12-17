@@ -25,590 +25,119 @@ color-scheme:dark;
 --gold:#f3c969;
 --blue:#70b5ff;
 }
-
 *{box-sizing:border-box}
-
 html,body{
-margin:0;
-min-height:100%;
-background:var(--bg);
-color:var(--txt);
+margin:0;min-height:100%;background:var(--bg);color:var(--txt);
 font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-
-body{
-padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-font-size:13px;
-}
-
-.app{
-max-width:1100px;
-margin:auto;
-padding:12px;
-}
-
-header{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:8px;
-flex-wrap:wrap;
-margin-bottom:12px;
-}
-
-.brand{
-font-size:18px;
-font-weight:850;
-}
-
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-size:13px}
+.app{max-width:1100px;margin:auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font-size:18px;font-weight:850}
 .brand span{color:var(--green)}
-
-.sub,.muted,.note{
-color:var(--muted);
-font-size:11px;
-}
-
-.actions,.nav,.filters{
-display:flex;
-gap:6px;
-flex-wrap:wrap;
-align-items:center;
-}
-
+.sub,.muted,.note{color:var(--muted);font-size:11px}
+.actions,.nav,.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 button,select,input{
-font:inherit;
-color:var(--txt);
-background:var(--panel2);
-border:1px solid var(--line);
-border-radius:11px;
-padding:10px 13px;
+font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);
+border-radius:11px;padding:10px 13px
 }
-
 button{
-font-weight:700;
-cursor:pointer;
-position:relative;
-transition:
-background .18s ease,
-border-color .18s ease,
-color .18s ease,
-box-shadow .18s ease,
-transform .15s ease;
-box-shadow:0 2px 5px rgba(0,0,0,.18);
--webkit-tap-highlight-color:transparent;
+font-weight:700;cursor:pointer;position:relative;
+transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .15s ease;
+box-shadow:0 2px 5px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent
 }
-
-button:hover{
-background:#263747;
-border-color:#496176;
-box-shadow:0 4px 12px rgba(0,0,0,.24);
-}
-
-button:active{
-transform:scale(.97);
-box-shadow:0 1px 3px rgba(0,0,0,.2);
-}
-
-button:focus-visible{
-outline:2px solid var(--green);
-outline-offset:3px;
-}
-
+button:hover{background:#263747;border-color:#496176;box-shadow:0 4px 12px rgba(0,0,0,.24)}
+button:active{transform:scale(.97);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 button.active,.primary{
-background:linear-gradient(145deg,#51dfa0,#32bd82);
-color:#06140d;
-border-color:#42d392;
-box-shadow:0 3px 10px rgba(66,211,146,.18);
+background:linear-gradient(145deg,#51dfa0,#32bd82);color:#06140d;border-color:#42d392;
+box-shadow:0 3px 10px rgba(66,211,146,.18)
 }
-
 button.active:hover,.primary:hover{
-background:linear-gradient(145deg,#67e9ae,#42d392);
-border-color:#67e9ae;
-box-shadow:0 4px 14px rgba(66,211,146,.25);
+background:linear-gradient(145deg,#67e9ae,#42d392);border-color:#67e9ae;
+box-shadow:0 4px 14px rgba(66,211,146,.25)
 }
-
-.nav{
-padding:5px;
-background:var(--panel);
-border:1px solid var(--line);
-border-radius:12px;
-margin:10px 0;
-}
-
-.nav button{
-flex:1;
-min-width:0;
-padding:10px 7px;
-font-size:12px;
-border-radius:9px;
-box-shadow:none;
-}
-
-.nav button:not(.active){
-background:transparent;
-border-color:transparent;
-color:var(--muted);
-}
-
-.nav button:not(.active):hover{
-background:var(--panel2);
-border-color:var(--line);
-color:var(--txt);
-}
-
-.filters{
-background:var(--panel);
-border:1px solid var(--line);
-padding:9px;
-border-radius:12px;
-margin-bottom:10px;
-}
-
-.filters label{
-font-size:11px;
-color:var(--muted);
-}
-
+.nav{padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.nav button{flex:1;min-width:0;padding:10px 7px;font-size:12px;border-radius:9px;box-shadow:none}
+.nav button:not(.active){background:transparent;border-color:transparent;color:var(--muted)}
+.nav button:not(.active):hover{background:var(--panel2);border-color:var(--line);color:var(--txt)}
+.filters{background:var(--panel);border:1px solid var(--line);padding:9px;border-radius:12px;margin-bottom:10px}
+.filters label{font-size:11px;color:var(--muted)}
 select{padding:8px}
-
 .page{display:none}
 .page.active{display:block}
-
-.grid{
-display:grid;
-grid-template-columns:repeat(4,minmax(0,1fr));
-gap:8px;
-}
-
-.kpi,.panel{
-background:var(--panel);
-border:1px solid var(--line);
-border-radius:12px;
-padding:11px;
-min-width:0;
-}
-
-.klabel{
-color:var(--muted);
-font-size:11px;
-}
-
-.kval{
-font-size:clamp(17px,2.5vw,24px);
-font-weight:850;
-margin-top:6px;
-overflow-wrap:anywhere;
-}
-
-.ksub{
-color:var(--muted);
-font-size:10px;
-margin-top:4px;
-}
-
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0}
+.klabel{color:var(--muted);font-size:11px}
+.kval{font-size:clamp(17px,2.5vw,24px);font-weight:850;margin-top:6px;overflow-wrap:anywhere}
+.ksub{color:var(--muted);font-size:10px;margin-top:4px}
 .green{color:var(--green)}
 .red{color:var(--red)}
 .gold{color:var(--gold)}
-
-.panels{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:9px;
-margin-top:9px;
-}
-
-.panel h2{
-font-size:14px;
-margin:0 0 10px;
-}
-
-.panel h3{
-font-size:12px;
-margin:0 0 8px;
-}
-
-.rows{
-display:grid;
-gap:7px;
-}
-
-.line{
-display:flex;
-justify-content:space-between;
-gap:8px;
-border-bottom:1px solid var(--line);
-padding:6px 0;
-font-size:12px;
-}
-
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
+.panel h2{font-size:14px;margin:0 0 10px}
+.panel h3{font-size:12px;margin:0 0 8px}
+.rows{display:grid;gap:7px}
+.line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:12px}
 .line:last-child{border:0}
 .line span:first-child{color:var(--muted)}
 .line b{text-align:right}
-
-.itemrow{
-display:grid;
-grid-template-columns:minmax(0,1fr) auto;
-gap:8px;
-padding:8px 0;
-border-bottom:1px solid var(--line);
-align-items:center;
-}
-
+.itemrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
 .itemrow:last-child{border:0}
-
-.itemname{
-font-size:12px;
-font-weight:650;
-overflow-wrap:anywhere;
-}
-
-.itemmeta{
-font-size:10px;
-color:var(--muted);
-margin-top:3px;
-}
-
-.itemvalue{
-text-align:right;
-font-size:12px;
-font-weight:750;
-white-space:nowrap;
-}
-
-.itemvalue small{
-display:block;
-color:var(--muted);
-font-size:10px;
-font-weight:400;
-margin-top:3px;
-}
-
-.months{
-display:grid;
-gap:8px;
-}
-
-.month{
-display:grid;
-grid-template-columns:32px minmax(0,1fr) auto;
-gap:7px;
-align-items:center;
-font-size:11px;
-}
-
-.track{
-height:8px;
-border-radius:10px;
-background:#293847;
-overflow:hidden;
-}
-
-.fill{
-height:100%;
-background:var(--green);
-}
-
-.warn{
-border:1px solid #80662b;
-background:#302817;
-border-radius:12px;
-padding:12px;
-margin-top:9px;
-}
-
+.itemname{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.itemmeta{font-size:10px;color:var(--muted);margin-top:3px}
+.itemvalue{text-align:right;font-size:12px;font-weight:750;white-space:nowrap}
+.itemvalue small{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:3px}
+.months{display:grid;gap:8px}
+.month{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:7px;align-items:center;font-size:11px}
+.track{height:8px;border-radius:10px;background:#293847;overflow:hidden}
+.fill{height:100%;background:var(--green)}
+.warn{border:1px solid #80662b;background:#302817;border-radius:12px;padding:12px;margin-top:9px}
 .warn strong{color:var(--gold)}
-
-.good{
-border-color:#286b50;
-background:#10271e;
-}
-
-.bad{
-border-color:#85434a;
-background:#2c171a;
-}
-
+.good{border-color:#286b50;background:#10271e}
+.bad{border-color:#85434a;background:#2c171a}
 .scroll{overflow:visible}
-
-.sale{
-background:var(--panel2);
-border:1px solid var(--line);
-border-radius:10px;
-padding:9px;
-margin:7px 0;
-}
-
-.salehead{
-display:flex;
-justify-content:space-between;
-gap:8px;
-}
-
-.salegrid{
-display:grid;
-grid-template-columns:repeat(3,minmax(0,1fr));
-gap:5px;
-margin-top:7px;
-}
-
+.sale{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px;margin:7px 0}
+.salehead{display:flex;justify-content:space-between;gap:8px}
+.salegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px}
 .salegrid div{min-width:0}
-
-.salegrid small{
-display:block;
-color:var(--muted);
-font-size:9px;
-}
-
-.salegrid b{
-font-size:11px;
-overflow-wrap:anywhere;
-}
-
-.pill{
-font-size:10px;
-border-radius:20px;
-padding:3px 7px;
-background:#263545;
-color:var(--muted);
-white-space:nowrap;
-}
-
-.pill.cancel{
-color:var(--red);
-background:#3a2024;
-}
-
-.file{
-position:fixed;
-left:0;
-top:0;
-width:4px;
-height:4px;
-opacity:.001;
-border:0;
-padding:0;
-background:transparent;
-pointer-events:none;
-}
-
-.empty{
-padding:25px 12px;
-text-align:center;
-border:1px dashed var(--line);
-border-radius:12px;
-color:var(--muted);
-line-height:1.6;
-}
-
-.footer{
-font-size:10px;
-color:var(--muted);
-padding:14px 2px;
-line-height:1.5;
-}
-
-.modal{
-position:fixed;
-inset:0;
-background:#000c;
-display:none;
-align-items:center;
-justify-content:center;
-padding:12px;
-z-index:10;
-}
-
+.salegrid small{display:block;color:var(--muted);font-size:9px}
+.salegrid b{font-size:11px;overflow-wrap:anywhere}
+.pill{font-size:10px;border-radius:20px;padding:3px 7px;background:#263545;color:var(--muted);white-space:nowrap}
+.pill.cancel{color:var(--red);background:#3a2024}
+.file{position:fixed;left:0;top:0;width:4px;height:4px;opacity:.001;border:0;padding:0;background:transparent;pointer-events:none}
+.empty{padding:25px 12px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);line-height:1.6}
+.footer{font-size:10px;color:var(--muted);padding:14px 2px;line-height:1.5}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:12px;z-index:10}
 .modal.open{display:flex}
-
-.modalbox{
-background:var(--panel);
-border:1px solid var(--line);
-border-radius:14px;
-padding:12px;
-max-width:900px;
-width:100%;
-max-height:92dvh;
-overflow:auto;
-}
-
-.modalhead{
-display:flex;
-justify-content:space-between;
-gap:8px;
-align-items:center;
-margin-bottom:10px;
-}
-
-.modalbody img{
-display:block;
-max-width:100%;
-height:auto;
-margin:auto;
--webkit-touch-callout:default;
-user-select:auto;
-}
-
-.comparePicker{
-display:flex;
-flex-wrap:wrap;
-gap:7px;
-margin-top:9px;
-}
-
-.compareOption{
-display:flex;
-align-items:center;
-gap:5px;
-background:var(--panel2);
-border:1px solid var(--line);
-padding:7px 9px;
-border-radius:8px;
-font-size:11px;
-}
-
-.compareOption input{
-width:16px;
-height:16px;
-margin:0;
-accent-color:var(--green);
-}
-
-.compareTable{
-display:grid;
-gap:0;
-overflow:hidden;
-}
-
-.compareRow{
-display:grid;
-grid-template-columns:minmax(100px,1.2fr) repeat(var(--compare-count),minmax(75px,1fr));
-gap:5px;
-padding:8px 4px;
-border-bottom:1px solid var(--line);
-align-items:center;
-font-size:11px;
-}
-
-.compareRow:first-child{
-font-weight:750;
-color:var(--green);
-}
-
-.compareCell{
-min-width:0;
-overflow-wrap:anywhere;
-text-align:right;
-}
-
-.compareCell:first-child{
-text-align:left;
-color:var(--muted);
-}
-
-.storageInfo{
-font-size:10px;
-color:var(--muted);
-margin-top:5px;
-}
-
-.yearGrid{
-display:grid;
-grid-template-columns:repeat(3,minmax(0,1fr));
-gap:8px;
-margin-top:12px;
-}
-
-.yearCard{
-background:var(--panel);
-border:1px solid var(--line);
-border-radius:12px;
-padding:12px;
-min-width:0;
-}
-
-.yearCard h3{
-font-size:17px;
-margin:0 0 8px;
-}
-
-.yearCard .yearMeta{
-color:var(--muted);
-font-size:10px;
-line-height:1.5;
-min-height:30px;
-margin-bottom:9px;
-}
-
-.yearCard button{
-width:100%;
-font-size:11px;
-}
-
-.downloadGrid{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:8px;
-}
-
-.downloadAction{
-background:var(--panel2);
-border:1px solid var(--line);
-border-radius:11px;
-padding:13px;
-}
-
-.downloadAction h3{
-margin:0 0 6px;
-font-size:13px;
-}
-
-.downloadAction p{
-margin:0 0 10px;
-color:var(--muted);
-font-size:10px;
-line-height:1.5;
-}
-
+.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;max-width:900px;width:100%;max-height:92dvh;overflow:auto}
+.modalhead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+.modalbody img{display:block;max-width:100%;height:auto;margin:auto;-webkit-touch-callout:default;user-select:auto}
+.comparePicker{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.compareOption{display:flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);padding:7px 9px;border-radius:8px;font-size:11px}
+.compareOption input{width:16px;height:16px;margin:0;accent-color:var(--green)}
+.compareTable{display:grid;gap:0;overflow:hidden}
+.compareRow{display:grid;grid-template-columns:minmax(100px,1.2fr) repeat(var(--compare-count),minmax(75px,1fr));gap:5px;padding:8px 4px;border-bottom:1px solid var(--line);align-items:center;font-size:11px}
+.compareRow:first-child{font-weight:750;color:var(--green)}
+.compareCell{min-width:0;overflow-wrap:anywhere;text-align:right}
+.compareCell:first-child{text-align:left;color:var(--muted)}
+.storageInfo{font-size:10px;color:var(--muted);margin-top:5px}
+.yearGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.yearCard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.yearCard h3{font-size:17px;margin:0 0 8px}
+.yearCard .yearMeta{color:var(--muted);font-size:10px;line-height:1.5;min-height:30px;margin-bottom:9px}
+.yearCard button{width:100%;font-size:11px}
+.downloadGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.downloadAction{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px}
+.downloadAction h3{margin:0 0 6px;font-size:13px}
+.downloadAction p{margin:0 0 10px;color:var(--muted);font-size:10px;line-height:1.5}
 .downloadAction button{width:100%}
-
-.downloadYearGrid{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:8px;
-margin-top:10px;
-}
-
-.downloadYearCard{
-background:var(--panel2);
-border:1px solid var(--line);
-border-radius:11px;
-padding:11px;
-min-width:0;
-}
-
-.downloadYearCard h3{
-margin:0 0 5px;
-font-size:15px;
-}
-
-.downloadYearCard p{
-margin:0 0 9px;
-color:var(--muted);
-font-size:10px;
-line-height:1.5;
-}
-
-.downloadYearCard .actions{
-display:grid;
-grid-template-columns:1fr 1fr;
-}
-
-.downloadYearCard button{
-width:100%;
-font-size:10px;
-padding:9px 5px;
-}
-
+.downloadYearGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.downloadYearCard{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0}
+.downloadYearCard h3{margin:0 0 5px;font-size:15px}
+.downloadYearCard p{margin:0 0 9px;color:var(--muted);font-size:10px;line-height:1.5}
+.downloadYearCard .actions{display:grid;grid-template-columns:1fr 1fr}
+.downloadYearCard button{width:100%;font-size:10px;padding:9px 5px}
 @media(max-width:650px){
 .app{padding:9px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -618,68 +147,28 @@ padding:9px 5px;
 .brand{font-size:16px}
 .nav button{font-size:10px;padding:10px 4px}
 .salegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.compareRow{
-grid-template-columns:minmax(85px,1fr) repeat(var(--compare-count),minmax(65px,1fr));
-font-size:10px;
-}
+.compareRow{grid-template-columns:minmax(85px,1fr) repeat(var(--compare-count),minmax(65px,1fr));font-size:10px}
 .yearGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .downloadGrid{grid-template-columns:1fr}
 .downloadYearGrid{grid-template-columns:1fr}
 }
-
 @media print{
-@page{
-size:A4 landscape;
-margin:10mm;
-}
-
-body{
-background:#fff!important;
-color:#111!important;
-padding:0!important;
-font-size:10px;
-}
-
+@page{size:A4 landscape;margin:10mm}
+body{background:#fff!important;color:#111!important;padding:0!important;font-size:10px}
 body *{visibility:hidden!important}
-
-#printArea,#printArea *{
-visibility:visible!important;
-}
-
-#printArea{
-position:absolute;
-left:0;
-top:0;
-width:100%;
-background:#fff!important;
-color:#111!important;
-}
-
-#printArea table{
-width:100%;
-border-collapse:collapse;
-}
-
-#printArea th,#printArea td{
-border:1px solid #555;
-padding:5px;
-text-align:left;
-color:#111!important;
-}
-
+#printArea,#printArea *{visibility:visible!important}
+#printArea{position:absolute;left:0;top:0;width:100%;background:#fff!important;color:#111!important}
+#printArea table{width:100%;border-collapse:collapse}
+#printArea th,#printArea td{border:1px solid #555;padding:5px;text-align:left;color:#111!important}
 #printArea th{background:#e8e8e8!important}
 #printArea h1,#printArea p{color:#111!important}
-
-.printToolbar{
-display:none!important;
-}
+.printToolbar{display:none!important}
 }
 </style>
 </head>
 
 <body>
 <main class="app">
-
 <header>
 <div>
 <div class="brand">OneByOne<span>Fashion</span> · Analyse</div>
@@ -698,9 +187,7 @@ display:none!important;
 
 <section class="filters">
 <label>Auswertung Jahr&nbsp;</label>
-<select id="year">
-<option value="all">Alle Jahre</option>
-</select>
+<select id="year"><option value="all">Alle Jahre</option></select>
 <span class="note" id="status">Noch kein Backup geladen</span>
 <div class="storageInfo" id="storageStatus">Daten werden lokal gespeichert.</div>
 </section>
@@ -712,28 +199,12 @@ display:none!important;
 <div id="compareYears" class="comparePicker"></div>
 <div id="compareResult" style="margin-top:10px"></div>
 </section>
-<div id="homeContent" class="empty">
-Bitte ein Jahres-Backup aus deiner Lager-App laden.
-</div>
+<div id="homeContent" class="empty">Bitte ein Jahres-Backup aus deiner Lager-App laden.</div>
 </section>
 
-<section class="page" id="sales">
-<div id="salesContent" class="empty">
-Noch keine Verkaufsdaten geladen.
-</div>
-</section>
-
-<section class="page" id="best">
-<div id="bestContent" class="empty">
-Noch keine Verkaufsdaten geladen.
-</div>
-</section>
-
-<section class="page" id="stock">
-<div id="stockContent" class="empty">
-Noch keine Lagerdaten geladen.
-</div>
-</section>
+<section class="page" id="sales"><div id="salesContent" class="empty">Noch keine Verkaufsdaten geladen.</div></section>
+<section class="page" id="best"><div id="bestContent" class="empty">Noch keine Verkaufsdaten geladen.</div></section>
+<section class="page" id="stock"><div id="stockContent" class="empty">Noch keine Lagerdaten geladen.</div></section>
 
 <section class="page" id="backups">
 <div class="panel">
@@ -750,46 +221,39 @@ Noch keine Lagerdaten geladen.
 <div class="panel">
 <h2>Downloads und Exporte</h2>
 <p class="note">Hier kannst du ein Gesamt-Backup oder einzelne Jahres-Backups sichern und wieder laden.</p>
-
 <div class="downloadGrid">
 <div class="downloadAction">
 <h3>Gesamtes Analyse-Backup</h3>
 <p>Exportiert alle gespeicherten Jahres-Backups einschließlich Lagerdaten, Verkaufsdaten, Artikelbilder und Rechnungsdaten.</p>
 <button type="button" class="primary" id="saveBtn">Gesamt-Backup herunterladen</button>
 </div>
-
 <div class="downloadAction">
 <h3>Gesamt-Backup laden</h3>
 <p>Lädt eine vollständige JSON-Sicherung. Die bisher gespeicherten Analysedaten werden vollständig ersetzt.</p>
 <button type="button" id="loadFullBackupBtn">Gesamt-Backup auswählen</button>
 <input class="file" id="fullBackupFile" type="file" accept=".json,application/json">
 </div>
-
 <div class="downloadAction">
 <h3>Verkäufe als CSV</h3>
 <p>Exportiert alle Verkaufspositionen für Tabellenprogramme.</p>
 <button type="button" id="salesCsvBtn">Verkaufsdaten herunterladen</button>
 </div>
-
 <div class="downloadAction">
 <h3>Bestseller als CSV</h3>
 <p>Exportiert die zusammengefassten Artikel nach Stückzahl und Umsatz.</p>
 <button type="button" id="bestCsvBtn">Bestseller herunterladen</button>
 </div>
-
 <div class="downloadAction">
 <h3>Jahresübersicht als CSV</h3>
 <p>Exportiert Umsatz, Warengewinn, Kosten und verkaufte Stück je Jahr.</p>
 <button type="button" id="yearCsvBtn">Jahresübersicht herunterladen</button>
 </div>
-
 <div class="downloadAction">
 <h3>Inventur-PDF</h3>
 <p>Erstellt eine druckbare Inventurliste aus dem aktuell gespeicherten Lagerbestand.</p>
 <button type="button" id="inventoryPdfDownload" class="primary">Inventur-PDF erstellen</button>
 </div>
 </div>
-
 <div class="panel" style="margin-top:12px">
 <h2>Einzelne Jahres-Backups</h2>
 <p class="note">Hier kannst du jedes gespeicherte Jahr einzeln herunterladen oder ein vorhandenes Jahres-Backup laden. Andere Jahre bleiben dabei erhalten.</p>
@@ -807,7 +271,6 @@ Der Auszahlungsbetrag wird – soweit die Sicherung entsprechende Daten enthält
 Die 24.000-€-Warnung ist eine vorsichtige persönliche Warnschwelle, keine steuerliche Rechtsauskunft.
 Die Jahresauswertung berücksichtigt alle importierten Verkaufsdaten. Der angezeigte Lagerbestand stammt aus dem zuletzt importierten Backup.
 </div>
-
 </main>
 
 <div class="modal" id="modal">
@@ -827,26 +290,14 @@ Die Jahresauswertung berücksichtigt alle importierten Verkaufsdaten. Der angeze
 'use strict';
 
 const $=s=>document.querySelector(s);
-
-const money=n=>new Intl.NumberFormat('de-DE',{
-style:'currency',
-currency:'EUR'
-}).format(Number(n)||0);
-
+const money=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 const n=v=>{
-if(typeof v==='string'){
-v=v.replace(/\./g,'').replace(',','.');
-}
+if(typeof v==='string')v=v.replace(/\./g,'').replace(',','.');
 let x=Number(v);
 return Number.isFinite(x)?x:0;
 };
 
-let DB={
-artikel:[],
-sales:[],
-yearBackups:{}
-};
-
+let DB={artikel:[],sales:[],yearBackups:{}};
 let activeUploadYear=null;
 let uploadBusy=false;
 let invoiceData=null;
@@ -856,45 +307,46 @@ let invoiceMimeType='image/jpeg';
 const DB_NAME='OneByOneFashionAnalyse';
 const DB_VERSION=1;
 const STORE='backups';
-
 let dbPromise=null;
 
 function openDatabase(){
-if(!('indexedDB' in window)){
-return Promise.reject(new Error('IndexedDB wird von diesem Browser nicht unterstützt.'));
-}
-
+if(!('indexedDB' in window))return Promise.reject(new Error('IndexedDB wird von diesem Browser nicht unterstützt.'));
 if(dbPromise)return dbPromise;
-
 dbPromise=new Promise((resolve,reject)=>{
 let request=indexedDB.open(DB_NAME,DB_VERSION);
-
 request.onupgradeneeded=()=>{
 let db=request.result;
-if(!db.objectStoreNames.contains(STORE)){
-db.createObjectStore(STORE);
-}
+if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE);
 };
-
 request.onsuccess=()=>resolve(request.result);
 request.onerror=()=>reject(request.error);
 });
-
 return dbPromise;
 }
 
+/*
+ * NEU: In IndexedDB werden die Jahres-Backups als einzige Datenquelle gespeichert.
+ * DB.artikel und DB.sales sind abgeleitete Ansichten und werden nicht nochmals
+ * zusätzlich in IndexedDB abgelegt.
+ *
+ * Alte gespeicherte Daten bleiben lesbar, weil loadDatabase() weiterhin das
+ * bisherige Datenformat erkennt und einmalig migriert.
+ */
 async function saveDatabase(){
 try{
 let db=await openDatabase();
-
+let storedData={
+artikel:[],
+sales:[],
+yearBackups:DB.yearBackups||{}
+};
 await new Promise((resolve,reject)=>{
 let tx=db.transaction(STORE,'readwrite');
-tx.objectStore(STORE).put(DB,'main');
+tx.objectStore(STORE).put(storedData,'main');
 tx.oncomplete=resolve;
 tx.onerror=()=>reject(tx.error);
 tx.onabort=()=>reject(tx.error);
 });
-
 $('#storageStatus').textContent='Daten dauerhaft auf diesem Gerät gespeichert.';
 return true;
 }catch(err){
@@ -906,7 +358,6 @@ return false;
 async function loadDatabase(){
 try{
 let db=await openDatabase();
-
 let data=await new Promise((resolve,reject)=>{
 let tx=db.transaction(STORE,'readonly');
 let req=tx.objectStore(STORE).get('main');
@@ -917,8 +368,18 @@ req.onerror=()=>reject(req.error);
 if(data&&Array.isArray(data.artikel)&&Array.isArray(data.sales)){
 DB=data;
 
-if(!DB.yearBackups||typeof DB.yearBackups!=='object'){
+let hasYearBackups=DB.yearBackups&&
+typeof DB.yearBackups==='object'&&
+!Array.isArray(DB.yearBackups);
+
+if(!hasYearBackups){
 DB.yearBackups={};
+migrateLegacyData();
+}else if(
+Object.keys(DB.yearBackups).length===0&&
+(DB.artikel.length>0||DB.sales.length>0)
+){
+/* Ältere Daten mit leerem yearBackups-Objekt nicht verlieren. */
 migrateLegacyData();
 }else{
 rebuildFromYearBackups();
@@ -949,112 +410,63 @@ return m?+m[1]:null;
 
 function parseDate(value){
 if(!value)return null;
-
 let s=String(value).trim();
 let m;
-
-if((m=s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d{2})$/))){
-return new Date(+m[3],+m[2]-1,+m[1],12);
-}
-
-if((m=s.match(/^(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})/))){
-return new Date(+m[1],+m[2]-1,+m[3],12);
-}
-
+if((m=s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d{2})$/)))return new Date(+m[3],+m[2]-1,+m[1],12);
+if((m=s.match(/^(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})/)))return new Date(+m[1],+m[2]-1,+m[3],12);
 let d=new Date(s);
 return Number.isNaN(d.getTime())?null:d;
 }
 
-function dateYear(value){
-let d=parseDate(value);
-return d?d.getFullYear():yearOf(value);
-}
+function dateYear(value){let d=parseDate(value);return d?d.getFullYear():yearOf(value)}
+function dateMonth(value){let d=parseDate(value);return d?d.getMonth():-1}
 
-function dateMonth(value){
-let d=parseDate(value);
-return d?d.getMonth():-1;
-}
-
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-}[c]));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function keyName(s){
-return String(s||'').toLowerCase()
-.normalize('NFD')
-.replace(/[\u0300-\u036f]/g,'')
-.replace(/&/g,' und ')
-.replace(/[^a-z0-9]+/g,' ')
+return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+.replace(/&/g,' und ').replace(/[^a-z0-9]+/g,' ')
 .replace(/\b(gr|grosse|größe|size)\s*\d+\b/g,' ')
 .replace(/\b\d{2,3}\b/g,' ')
 .replace(/\b(428964 903|428964903)\b/g,'428964903')
-.replace(/\s+/g,' ')
-.trim();
+.replace(/\s+/g,' ').trim();
 }
 
 function canonicalName(s){
 let x=keyName(s);
-
-return x
-.replace(/\b(kids|kid|kinder)\b/g,'kids')
+return x.replace(/\b(kids|kid|kinder)\b/g,'kids')
 .replace(/\b(ski und freizeit|ski freizeit)\b/g,'ski freizeit')
 .replace(/\b(jacke|freizeitjacke)\b/g,'jacke')
 .replace(/\b(dorian b|dorian)\b/g,'dorian')
-.replace(/\s+/g,' ')
-.trim();
+.replace(/\s+/g,' ').trim();
 }
 
 function similar(a,b){
 if(a===b)return true;
 if(!a||!b)return false;
-
-if(a.includes(b)||b.includes(a)){
-return Math.min(a.length,b.length)/Math.max(a.length,b.length)>.72;
-}
-
-let A=a.split(' ');
-let B=b.split(' ');
+if(a.includes(b)||b.includes(a))return Math.min(a.length,b.length)/Math.max(a.length,b.length)>.72;
+let A=a.split(' '),B=b.split(' ');
 let common=A.filter(x=>B.includes(x)).length;
-
 return common/Math.max(A.length,B.length)>.82;
 }
 
 function matchItem(s){
-return DB.artikel.find(a=>
-String(a.artnr)===String(s.artnr)
-)||null;
+return DB.artikel.find(a=>String(a.artnr)===String(s.artnr))||null;
 }
 
-function validSales(){
-return DB.sales.filter(s=>!s.isStorno);
-}
+function validSales(){return DB.sales.filter(s=>!s.isStorno)}
 
-/* Verkäufe werden nach Rechnungsnummer gezählt.
-   Positionen ohne Rechnungsnummer werden einzeln berücksichtigt. */
 function countSalesTransactions(rows){
 let keys=new Set();
-
 for(const s of rows){
 let invoice=String(s.invoiceNr||'').trim();
-
-if(invoice){
-keys.add('invoice:'+invoice);
-}else{
-keys.add('row:'+saleKey(s));
+if(invoice)keys.add('invoice:'+invoice);
+else keys.add('row:'+saleKey(s));
 }
-}
-
 return keys.size;
 }
 
-/* Stornierungen werden als Vorgänge gezählt, nicht als Stückzahl. */
-function countStornierungen(rows){
-return rows.filter(s=>!!s.isStorno).length;
-}
+function countStornierungen(rows){return rows.filter(s=>!!s.isStorno).length}
 
 function inYear(s,y){
 if(y==='all')return true;
@@ -1062,13 +474,9 @@ let assigned=s._analysisYear||dateYear(s.date);
 return assigned===+y;
 }
 
-function salesFor(y){
-return validSales().filter(s=>inYear(s,y));
-}
-
+function salesFor(y){return validSales().filter(s=>inYear(s,y))}
 function articlesForYear(year){
 if(year==='all')return DB.artikel;
-
 let backup=DB.yearBackups?.[String(year)];
 return backup&&Array.isArray(backup.artikel)?backup.artikel:[];
 }
@@ -1077,177 +485,83 @@ function calc(s){
 let q=Math.max(0,n(s.qty));
 let rev=n(s.total);
 let it=matchItem(s);
-
-let unitCost=
-s.buyPrice!==undefined&&
-s.buyPrice!==null&&
-s.buyPrice!==''
-?n(s.buyPrice):n(it?.preis);
-
+let unitCost=s.buyPrice!==undefined&&s.buyPrice!==null&&s.buyPrice!==''?n(s.buyPrice):n(it?.preis);
 let cost=unitCost*q;
 let profit=rev-cost;
 let shipping=n(s.shipping);
 let fees=n(s.fees);
-
-return{
-qty:q,
-revenue:rev,
-cost,
-profit,
-shipping,
-fees,
-netProfit:profit-shipping-fees,
-payout:rev-shipping-fees
-};
+return{qty:q,revenue:rev,cost,profit,shipping,fees,netProfit:profit-shipping-fees,payout:rev-shipping-fees};
 }
 
 function sum(rows){
 return rows.reduce((a,s)=>{
 let c=calc(s);
-
-a.qty+=c.qty;
-a.rev+=c.revenue;
-a.cost+=c.cost;
-a.profit+=c.profit;
-a.shipping+=c.shipping;
-a.fees+=c.fees;
-a.netProfit+=c.netProfit;
-a.payout+=c.payout;
-a.rows++;
-
+a.qty+=c.qty;a.rev+=c.revenue;a.cost+=c.cost;a.profit+=c.profit;
+a.shipping+=c.shipping;a.fees+=c.fees;a.netProfit+=c.netProfit;
+a.payout+=c.payout;a.rows++;
 return a;
-},{
-qty:0,
-rev:0,
-cost:0,
-profit:0,
-shipping:0,
-fees:0,
-netProfit:0,
-payout:0,
-rows:0
-});
+},{qty:0,rev:0,cost:0,profit:0,shipping:0,fees:0,netProfit:0,payout:0,rows:0});
 }
 
-function margin(x){
-return x.rev?x.profit/x.rev*100:0;
-}
+function margin(x){return x.rev?x.profit/x.rev*100:0}
 
 function kpi(label,value,sub='',color=''){
-return `
-<div class="kpi">
-<div class="klabel">${label}</div>
-<div class="kval ${color}">${value}</div>
-<div class="ksub">${sub}</div>
-</div>`;
+return `<div class="kpi"><div class="klabel">${label}</div><div class="kval ${color}">${value}</div><div class="ksub">${sub}</div></div>`;
 }
 
 function itemGroups(rows){
 let groups=[];
-
 for(const s of rows){
 let name=s.name||matchItem(s)?.name||'Unbekannter Artikel';
 let k=canonicalName(name);
-
 let g=groups.find(g=>similar(g.key,k));
-
-if(!g){
-g={
-key:k,
-name,
-qty:0,
-rev:0,
-cost:0,
-profit:0,
-count:0,
-variants:new Set()
-};
-groups.push(g);
-}
-
+if(!g){g={key:k,name,qty:0,rev:0,cost:0,profit:0,count:0,variants:new Set()};groups.push(g)}
 let c=calc(s);
-
-g.qty+=c.qty;
-g.rev+=c.revenue;
-g.cost+=c.cost;
-g.profit+=c.profit;
-g.count++;
-g.variants.add(name);
+g.qty+=c.qty;g.rev+=c.revenue;g.cost+=c.cost;g.profit+=c.profit;g.count++;g.variants.add(name);
 }
-
 return groups.sort((a,b)=>b.qty-a.qty);
 }
 
 const KNOWN_BRANDS=[
-'Fjällräven','Fjallraven','Adidas','Nike','Puma','McKinley',
-'Jack Wolfskin','The North Face','North Face','Columbia',
-'Salomon','Asics','New Balance','Reebok','Under Armour',
-'Tommy Hilfiger','Calvin Klein','Levi Strauss','Levis','Esprit',
-'S.Oliver','Only','Vero Moda','Jack & Jones','Superdry','Bench',
-'Engelbert Strauss','Schöffel','Schoeffel','Vaude','Deuter',
-'Regatta','Icepeak','Killtec','Roxy','Quiksilver','Pokémon',
-'Pokemon','Mattel','Lego','Playmobil','Casio','Seiko','Garmin',
-'Apple','Samsung'
+'Fjällräven','Fjallraven','Adidas','Nike','Puma','McKinley','Jack Wolfskin','The North Face','North Face','Columbia',
+'Salomon','Asics','New Balance','Reebok','Under Armour','Tommy Hilfiger','Calvin Klein','Levi Strauss','Levis','Esprit',
+'S.Oliver','Only','Vero Moda','Jack & Jones','Superdry','Bench','Engelbert Strauss','Schöffel','Schoeffel','Vaude','Deuter',
+'Regatta','Icepeak','Killtec','Roxy','Quiksilver','Pokémon','Pokemon','Mattel','Lego','Playmobil','Casio','Seiko','Garmin','Apple','Samsung'
 ];
 
 function getBrand(name){
 let text=String(name||'').trim();
 let lower=text.toLowerCase();
-
-let found=KNOWN_BRANDS
-.slice()
-.sort((a,b)=>b.length-a.length)
-.find(b=>lower.startsWith(b.toLowerCase()));
-
+let found=KNOWN_BRANDS.slice().sort((a,b)=>b.length-a.length).find(b=>lower.startsWith(b.toLowerCase()));
 if(found)return found;
-
 let first=text.split(/\s+/)[0]||'Unbekannt';
 return first.length>2?first:'Unbekannt';
 }
 
 function brandGroups(rows){
 let groups=new Map();
-
 for(const s of rows){
 let name=s.name||matchItem(s)?.name||'Unbekannt';
 let brand=getBrand(name);
 let c=calc(s);
-
-if(!groups.has(brand)){
-groups.set(brand,{
-name:brand,
-rev:0,
-qty:0,
-profit:0,
-count:0
-});
-}
-
+if(!groups.has(brand))groups.set(brand,{name:brand,rev:0,qty:0,profit:0,count:0});
 let g=groups.get(brand);
-g.rev+=c.revenue;
-g.qty+=c.qty;
-g.profit+=c.profit;
-g.count++;
+g.rev+=c.revenue;g.qty+=c.qty;g.profit+=c.profit;g.count++;
 }
-
 return [...groups.values()].sort((a,b)=>b.rev-a.rev);
 }
 
 function saleKey(s){
-if(s.id!==undefined&&s.id!==null&&s.id!==''){
-return 'id:'+String(s.id);
+if(s.id!==undefined&&s.id!==null&&s.id!=='')return 'id:'+String(s.id);
+return [s.invoiceNr||'',s.date||'',s.artnr||'',s.qty||'',s.name||'',s.total||''].join('|');
 }
 
-return [
-s.invoiceNr||'',
-s.date||'',
-s.artnr||'',
-s.qty||'',
-s.name||'',
-s.total||''
-].join('|');
-}
-
+/*
+ * NEU: Die Verkaufsobjekte werden nicht mehr mit {...s} kopiert.
+ * Stattdessen werden sie direkt aus dem Jahres-Backup referenziert.
+ * Dadurch liegen die großen invoiceImg-Strings nicht nochmals in
+ * separat erzeugten Verkaufsobjekten.
+ */
 function rebuildFromYearBackups(){
 let allSales=[];
 let latest=null;
@@ -1257,79 +571,50 @@ for(const [year,backup] of Object.entries(DB.yearBackups||{})){
 if(!backup||!Array.isArray(backup.sales)||!Array.isArray(backup.artikel))continue;
 
 let importedAt=Number(backup.importedAt)||0;
-
-if(importedAt>=latestTime){
-latestTime=importedAt;
-latest=backup;
-}
+if(importedAt>=latestTime){latestTime=importedAt;latest=backup}
 
 for(const s of backup.sales){
-allSales.push({
-...s,
-_analysisYear:Number(year)
-});
+if(!s||typeof s!=='object')continue;
+s._analysisYear=Number(year);
+allSales.push(s);
 }
 }
 
 DB.sales=allSales;
-
-if(latest){
-DB.artikel=latest.artikel;
-}else{
-DB.artikel=[];
-}
+DB.artikel=latest?latest.artikel:[];
 }
 
 function migrateLegacyData(){
 let groups={};
-
 for(const s of DB.sales){
 let year=dateYear(s.date)||new Date().getFullYear();
-
-if(!groups[year]){
-groups[year]={
-artikel:[],
-sales:[],
-importedAt:Date.now()
-};
-}
-
+if(!groups[year])groups[year]={artikel:[],sales:[],importedAt:Date.now()};
 groups[year].sales.push({...s});
 }
-
 let years=Object.keys(groups).map(Number).sort((a,b)=>a-b);
-
 if(years.length){
 let latestYear=years[years.length-1];
 groups[latestYear].artikel=DB.artikel||[];
 }else if(DB.artikel.length){
 let currentYear=new Date().getFullYear();
-groups[currentYear]={
-artikel:DB.artikel,
-sales:[],
-importedAt:Date.now()
-};
+groups[currentYear]={artikel:DB.artikel,sales:[],importedAt:Date.now()};
 }
-
 DB.yearBackups=groups;
 rebuildFromYearBackups();
 }
 
 function storeYearBackup(year,data){
 if(!DB.yearBackups)DB.yearBackups={};
-
 DB.yearBackups[String(year)]={
 artikel:data.artikel,
 sales:data.sales,
 importedAt:Date.now()
 };
-
 rebuildFromYearBackups();
 }
 
 function getYears(){
-return [...new Set(DB.sales.map(s=>s._analysisYear||dateYear(s.date)).filter(Boolean))]
-.sort((a,b)=>a-b);
+return [...new Set(DB.sales.map(s=>s._analysisYear||dateYear(s.date)).filter(Boolean))].sort((a,b)=>a-b);
 }
 
 function getBackupYears(){
@@ -1337,223 +622,91 @@ let currentYear=new Date().getFullYear();
 let years=Object.keys(DB.yearBackups||{}).map(Number).filter(Number.isFinite);
 let latest=years.length?Math.max(...years):2035;
 let lastYear=Math.max(2035,currentYear+9,latest);
-
 let result=[];
 for(let y=2024;y<=lastYear;y++)result.push(y);
-
 years.filter(y=>y<2024).forEach(y=>result.unshift(y));
-
 return [...new Set(result)].sort((a,b)=>a-b);
 }
 
 function renderYearBackupCards(){
 let years=getBackupYears();
-
 $('#yearBackupGrid').innerHTML=years.map(year=>{
 let backup=DB.yearBackups?.[year];
 let count=backup?.sales?.length||0;
-let imported=backup?.importedAt
-?new Date(backup.importedAt).toLocaleString('de-DE')
-:'Noch kein Backup vorhanden';
-
-return `
-<div class="yearCard">
-<h3>${year}</h3>
-<div class="yearMeta">
-${backup?count+' Verkaufspositionen gespeichert':'Noch kein Backup gespeichert'}<br>
-${esc(imported)}
-</div>
-<button type="button" class="${backup?'':'primary'}" data-upload-year="${year}">
-${backup?'Backup ersetzen':'JSON-Backup laden'}
-</button>
-</div>`;
+let imported=backup?.importedAt?new Date(backup.importedAt).toLocaleString('de-DE'):'Noch kein Backup vorhanden';
+return `<div class="yearCard"><h3>${year}</h3><div class="yearMeta">${backup?count+' Verkaufspositionen gespeichert':'Noch kein Backup gespeichert'}<br>${esc(imported)}</div><button type="button" class="${backup?'':'primary'}" data-upload-year="${year}">${backup?'Backup ersetzen':'JSON-Backup laden'}</button></div>`;
 }).join('');
-
-$('#backupPageStatus').textContent=
-Object.keys(DB.yearBackups||{}).length
-+' Jahres-Backups gespeichert.';
+$('#backupPageStatus').textContent=Object.keys(DB.yearBackups||{}).length+' Jahres-Backups gespeichert.';
 }
 
 function renderDownloadYearCards(){
 let years=getBackupYears();
-
 $('#downloadYearGrid').innerHTML=years.map(year=>{
 let backup=DB.yearBackups?.[year];
 let count=backup?.sales?.length||0;
 let articleCount=backup?.artikel?.length||0;
 let exists=!!backup;
-
-return `
-<div class="downloadYearCard">
-<h3>${year}</h3>
-<p>
-${exists
-?count+' Verkaufspositionen · '+articleCount+' Lagerpositionen gespeichert'
-:'Noch kein Jahres-Backup vorhanden'}
-</p>
-<div class="actions">
-<button type="button" ${exists?'':'disabled'} data-download-year="${year}">Backup sichern</button>
-<button type="button" class="primary" data-load-year="${year}">Backup laden</button>
-</div>
-</div>`;
+return `<div class="downloadYearCard"><h3>${year}</h3><p>${exists?count+' Verkaufspositionen · '+articleCount+' Lagerpositionen gespeichert':'Noch kein Jahres-Backup vorhanden'}</p><div class="actions"><button type="button" ${exists?'':'disabled'} data-download-year="${year}">Backup sichern</button><button type="button" class="primary" data-load-year="${year}">Backup laden</button></div></div>`;
 }).join('');
-
-$('#downloadPageStatus').textContent=
-Object.keys(DB.yearBackups||{}).length+' gespeicherte Jahres-Backups verfügbar.';
+$('#downloadPageStatus').textContent=Object.keys(DB.yearBackups||{}).length+' gespeicherte Jahres-Backups verfügbar.';
 }
 
 function fillYears(){
-let ys=[...new Set([
-...DB.sales.map(s=>s._analysisYear||dateYear(s.date)),
-...Object.keys(DB.yearBackups||{}).map(Number)
-].filter(Boolean))].sort((a,b)=>b-a);
-
+let ys=[...new Set([...DB.sales.map(s=>s._analysisYear||dateYear(s.date)),...Object.keys(DB.yearBackups||{}).map(Number)].filter(Boolean))].sort((a,b)=>b-a);
 let old=$('#year').value;
-
-$('#year').innerHTML=
-'<option value="all">Alle Jahre</option>'+
-ys.map(y=>`<option value="${y}">${y}</option>`).join('');
-
-if(old==='all'||ys.includes(+old)){
-$('#year').value=old;
-}else{
-let now=new Date().getFullYear();
-$('#year').value=ys.includes(now)?String(now):'all';
-}
-
+$('#year').innerHTML='<option value="all">Alle Jahre</option>'+ys.map(y=>`<option value="${y}">${y}</option>`).join('');
+if(old==='all'||ys.includes(+old))$('#year').value=old;
+else{let now=new Date().getFullYear();$('#year').value=ys.includes(now)?String(now):'all'}
 renderComparePicker(ys);
 }
 
 function renderComparePicker(years){
-let selected=new Set(
-[...document.querySelectorAll('#compareYears input:checked')]
-.map(x=>x.value)
-);
-
+let selected=new Set([...document.querySelectorAll('#compareYears input:checked')].map(x=>x.value));
 $('#comparePanel').style.display=years.length>1?'block':'none';
-
-$('#compareYears').innerHTML=years.map(y=>`
-<label class="compareOption">
-<input type="checkbox" value="${y}" ${selected.has(String(y))?'checked':''}>
-${y}
-</label>
-`).join('');
-
+$('#compareYears').innerHTML=years.map(y=>`<label class="compareOption"><input type="checkbox" value="${y}" ${selected.has(String(y))?'checked':''}>${y}</label>`).join('');
 renderCompare();
 }
 
 function renderCompare(){
-let selected=[...document.querySelectorAll('#compareYears input:checked')]
-.map(x=>+x.value)
-.sort((a,b)=>a-b);
-
-if(selected.length<2){
-$('#compareResult').innerHTML='<div class="note">Bitte mindestens zwei Jahre auswählen.</div>';
-return;
-}
-
-let stats=selected.map(y=>({
-year:y,
-data:sum(salesFor(String(y)))
-}));
-
+let selected=[...document.querySelectorAll('#compareYears input:checked')].map(x=>+x.value).sort((a,b)=>a-b);
+if(selected.length<2){$('#compareResult').innerHTML='<div class="note">Bitte mindestens zwei Jahre auswählen.</div>';return}
+let stats=selected.map(y=>({year:y,data:sum(salesFor(String(y)))}));
 let metrics=[
-['Umsatz','rev','money'],
-['Warengewinn','profit','money'],
-['Gewinn nach Versand und Gebühren','netProfit','money'],
-['Marge','margin','percent'],
-['Verkaufte Stück','qty','number'],
-['Verkaufspositionen','rows','number'],
-['Versandkosten','shipping','money'],
-['Plattformgebühren','fees','money']
+['Umsatz','rev','money'],['Warengewinn','profit','money'],['Gewinn nach Versand und Gebühren','netProfit','money'],
+['Marge','margin','percent'],['Verkaufte Stück','qty','number'],['Verkaufspositionen','rows','number'],
+['Versandkosten','shipping','money'],['Plattformgebühren','fees','money']
 ];
-
-let header=`
-<div class="compareRow" style="--compare-count:${stats.length}">
-<div class="compareCell">Kennzahl</div>
-${stats.map(x=>`<div class="compareCell">${x.year}</div>`).join('')}
-</div>`;
-
-let body=metrics.map(([label,key,type])=>{
-return `
-<div class="compareRow" style="--compare-count:${stats.length}">
-<div class="compareCell">${label}</div>
-${stats.map(x=>{
+let header=`<div class="compareRow" style="--compare-count:${stats.length}"><div class="compareCell">Kennzahl</div>${stats.map(x=>`<div class="compareCell">${x.year}</div>`).join('')}</div>`;
+let body=metrics.map(([label,key,type])=>`<div class="compareRow" style="--compare-count:${stats.length}"><div class="compareCell">${label}</div>${stats.map(x=>{
 let value=key==='margin'?margin(x.data):x.data[key];
-let formatted=type==='money'?money(value):
-type==='percent'?value.toFixed(1).replace('.',',')+' %':value;
+let formatted=type==='money'?money(value):type==='percent'?value.toFixed(1).replace('.',',')+' %':value;
 return `<div class="compareCell">${formatted}</div>`;
-}).join('')}
-</div>`;
-}).join('');
-
-let total=stats.reduce((a,x)=>{
-a.rev+=x.data.rev;
-a.profit+=x.data.profit;
-a.netProfit+=x.data.netProfit;
-a.qty+=x.data.qty;
-return a;
-},{rev:0,profit:0,netProfit:0,qty:0});
-
-$('#compareResult').innerHTML=`
-<div class="compareTable">${header}${body}</div>
-<div class="panel" style="margin-top:9px">
-<h3>Gesamtergebnis der ausgewählten Jahre</h3>
-<div class="line"><span>Gesamtumsatz</span><b>${money(total.rev)}</b></div>
-<div class="line"><span>Gesamter Warengewinn</span><b class="green">${money(total.profit)}</b></div>
-<div class="line"><span>Gewinn nach Versand und Gebühren</span><b>${money(total.netProfit)}</b></div>
-<div class="line"><span>Verkaufte Stück insgesamt</span><b>${total.qty}</b></div>
-</div>`;
+}).join('')}</div>`).join('');
+let total=stats.reduce((a,x)=>{a.rev+=x.data.rev;a.profit+=x.data.profit;a.netProfit+=x.data.netProfit;a.qty+=x.data.qty;return a},{rev:0,profit:0,netProfit:0,qty:0});
+$('#compareResult').innerHTML=`<div class="compareTable">${header}${body}</div><div class="panel" style="margin-top:9px"><h3>Gesamtergebnis der ausgewählten Jahre</h3><div class="line"><span>Gesamtumsatz</span><b>${money(total.rev)}</b></div><div class="line"><span>Gesamter Warengewinn</span><b class="green">${money(total.profit)}</b></div><div class="line"><span>Gewinn nach Versand und Gebühren</span><b>${money(total.netProfit)}</b></div><div class="line"><span>Verkaufte Stück insgesamt</span><b>${total.qty}</b></div></div>`;
 }
 
 function renderHome(){
 let y=$('#year').value;
 let rows=salesFor(y);
 let t=sum(rows);
-
 let items=articlesForYear(y);
 let stockUnits=items.reduce((v,a)=>v+n(a.menge),0);
 let stockValue=items.reduce((v,a)=>v+n(a.menge)*n(a.preis),0);
-
-let stornoRows=DB.sales.filter(s=>
-s.isStorno&&(y==='all'||(s._analysisYear||dateYear(s.date))===+y)
-);
-
+let stornoRows=DB.sales.filter(s=>s.isStorno&&(y==='all'||(s._analysisYear||dateYear(s.date))===+y));
 let stornos=countStornierungen(stornoRows);
-
 let uniqueInvoices=countSalesTransactions(rows);
-
-let current=DB.sales.filter(s=>
-!s.isStorno&&dateYear(s.date)===new Date().getFullYear()
-);
-
+let current=DB.sales.filter(s=>!s.isStorno&&dateYear(s.date)===new Date().getFullYear());
 let cy=sum(current);
 let month=Math.max(1,new Date().getMonth()+1);
-
 let projection=cy.rev/month*12;
 let remain=Math.max(0,24000-cy.rev);
-
-let hit=cy.rev>=24000
-?'Warnschwelle erreicht'
-:cy.rev/month>0
-?new Date(
-new Date().getFullYear(),
-new Date().getMonth()+Math.ceil(remain/(cy.rev/month)),
-1
-).toLocaleDateString('de-DE',{month:'long',year:'numeric'})
-:'Noch nicht berechenbar';
-
+let hit=cy.rev>=24000?'Warnschwelle erreicht':cy.rev/month>0?new Date(new Date().getFullYear(),new Date().getMonth()+Math.ceil(remain/(cy.rev/month)),1).toLocaleDateString('de-DE',{month:'long',year:'numeric'}):'Noch nicht berechenbar';
 let pct=Math.min(100,cy.rev/24000*100);
-
 let warning=cy.rev>=24000?'bad':cy.rev>=22000?'':'good';
-
 let selectedYears=getYears();
-let isPartial=selectedYears.length>0&&y!=='all'
-?`Auswertung für ${y}`
-:'Alle importierten Jahre';
-
+let isPartial=selectedYears.length>0&&y!=='all'?`Auswertung für ${y}`:'Alle importierten Jahre';
 $('#homeContent').className='';
-
 $('#homeContent').innerHTML=`
 <div class="grid">
 ${kpi('Umsatz',money(t.rev),`${uniqueInvoices} Verkäufe`)}
@@ -1566,7 +719,6 @@ ${kpi('Bestandsmenge',stockUnits,'Alle Stück zusammen')}
 ${kpi('Aktueller Warenwert',money(stockValue),'Menge × Einkaufspreis')}
 ${kpi('Stornierungen',stornos,'Anzahl der stornierten Vorgänge','red')}
 </div>
-
 <div class="panels">
 <div class="panel">
 <h2>Gewinn und Zahlungsübersicht</h2>
@@ -1582,13 +734,8 @@ ${kpi('Stornierungen',stornos,'Anzahl der stornierten Vorgänge','red')}
 </div>
 <p class="note">Der Warengewinn wird nicht mit dem Auszahlungsbetrag gleichgesetzt. Versand und Gebühren werden separat berücksichtigt.</p>
 </div>
-
-<div class="panel">
-<h2>Monatlicher Umsatz · ${y==='all'?'alle Jahre':y}</h2>
-<div class="months">${monthBars(rows)}</div>
+<div class="panel"><h2>Monatlicher Umsatz · ${y==='all'?'alle Jahre':y}</h2><div class="months">${monthBars(rows)}</div></div>
 </div>
-</div>
-
 <div class="warn ${warning}">
 <strong>Persönliche Umsatz-Warnschwelle: 24.000 €</strong>
 <div class="line"><span>Aktueller Umsatz ${new Date().getFullYear()}</span><b>${money(cy.rev)}</b></div>
@@ -1598,95 +745,49 @@ ${kpi('Stornierungen',stornos,'Anzahl der stornierten Vorgänge','red')}
 <div class="track"><div class="fill" style="width:${pct}%;background:var(--gold)"></div></div>
 <p class="note">Die Warnung erscheint ab 22.000 € verstärkt und ab 24.000 € deutlich. Die gesetzliche Kleinunternehmergrenze muss getrennt geprüft werden.</p>
 </div>
-
 <div class="panel" style="margin-top:9px">
 <h2>Auswertung: ${esc(isPartial)}</h2>
 <div class="line"><span>Importierte Verkaufsjahre</span><b>${selectedYears.join(', ')||'—'}</b></div>
 <div class="line"><span>Gesamtumsatz aller importierten Jahre</span><b>${money(sum(validSales()).rev)}</b></div>
 <div class="line"><span>Gesamtwarengewinn aller Jahre</span><b class="green">${money(sum(validSales()).profit)}</b></div>
 <div class="line"><span>Gesamtgewinn nach Zusatzkosten</span><b>${money(sum(validSales()).netProfit)}</b></div>
-</div>
-`;
+</div>`;
 }
 
 function monthBars(rows){
-let months=Array.from({length:12},(_,i)=>({
-label:['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][i],
-v:sum(rows.filter(s=>dateMonth(s.date)===i)).rev
-}));
-
+let months=Array.from({length:12},(_,i)=>({label:['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][i],v:sum(rows.filter(s=>dateMonth(s.date)===i)).rev}));
 let max=Math.max(1,...months.map(x=>x.v));
-
-return months.map(x=>`
-<div class="month">
-<span>${x.label}</span>
-<div class="track"><div class="fill" style="width:${x.v/max*100}%"></div></div>
-<b>${money(x.v)}</b>
-</div>
-`).join('');
+return months.map(x=>`<div class="month"><span>${x.label}</span><div class="track"><div class="fill" style="width:${x.v/max*100}%"></div></div><b>${money(x.v)}</b></div>`).join('');
 }
 
 function renderBest(){
 let rows=salesFor($('#year').value);
 let groups=itemGroups(rows);
 let brands=brandGroups(rows);
-
 $('#bestContent').className='';
-
 $('#bestContent').innerHTML=`
 <div class="panels">
 <div class="panel">
 <h2>Meistverkauft · Stückzahl</h2>
-${groups.slice(0,10).map((g,i)=>`
-<div class="itemrow">
-<div>
-<div class="itemname">${i+1}. ${esc(g.name)}</div>
-<div class="itemmeta">${g.variants.size>1?g.variants.size+' Schreib-/Größenvarianten zusammengefasst':''}</div>
+${groups.slice(0,10).map((g,i)=>`<div class="itemrow"><div><div class="itemname">${i+1}. ${esc(g.name)}</div><div class="itemmeta">${g.variants.size>1?g.variants.size+' Schreib-/Größenvarianten zusammengefasst':''}</div></div><div class="itemvalue">${g.qty} Stück<small>${money(g.rev)} Umsatz</small></div></div>`).join('')||'<p class="note">Keine Verkäufe.</p>'}
 </div>
-<div class="itemvalue">${g.qty} Stück<small>${money(g.rev)} Umsatz</small></div>
-</div>
-`).join('')||'<p class="note">Keine Verkäufe.</p>'}
-</div>
-
 <div class="panel">
 <h2>Umsatzstärkste Artikel</h2>
-${[...groups].sort((a,b)=>b.rev-a.rev).slice(0,10).map((g,i)=>`
-<div class="itemrow">
-<div>
-<div class="itemname">${i+1}. ${esc(g.name)}</div>
-<div class="itemmeta">${g.variants.size} Schreibvarianten</div>
-</div>
-<div class="itemvalue">${money(g.rev)}<small>${g.qty} Stück · Gewinn ${money(g.profit)}</small></div>
-</div>
-`).join('')||'<p class="note">Keine Verkäufe.</p>'}
+${[...groups].sort((a,b)=>b.rev-a.rev).slice(0,10).map((g,i)=>`<div class="itemrow"><div><div class="itemname">${i+1}. ${esc(g.name)}</div><div class="itemmeta">${g.variants.size} Schreibvarianten</div></div><div class="itemvalue">${money(g.rev)}<small>${g.qty} Stück · Gewinn ${money(g.profit)}</small></div></div>`).join('')||'<p class="note">Keine Verkäufe.</p>'}
 </div>
 </div>
-
 <div class="panel" style="margin-top:9px">
 <h2>Marken-Ranking · Umsatz</h2>
-${brands.slice(0,10).map((g,i)=>`
-<div class="itemrow">
-<div>
-<div class="itemname">${i+1}. ${esc(g.name)}</div>
-<div class="itemmeta">${g.qty} verkaufte Stück</div>
-</div>
-<div class="itemvalue">${money(g.rev)}<small>Warengewinn ${money(g.profit)}</small></div>
-</div>
-`).join('')||'<p class="note">Keine Marken gefunden.</p>'}
+${brands.slice(0,10).map((g,i)=>`<div class="itemrow"><div><div class="itemname">${i+1}. ${esc(g.name)}</div><div class="itemmeta">${g.qty} verkaufte Stück</div></div><div class="itemvalue">${money(g.rev)}<small>Warengewinn ${money(g.profit)}</small></div></div>`).join('')||'<p class="note">Keine Marken gefunden.</p>'}
 <p class="note">Die Markenzuordnung erfolgt anhand des Artikelnamens. Bei nicht erkannten Marken wird das erste Wort verwendet.</p>
-</div>
-`;
+</div>`;
 }
 
 function searchText(value){
 if(value===null||value===undefined)return '';
-if(typeof value==='number'&&Number.isFinite(value)){
-return String(value)+' '+String(value).replace('.',',');
-}
+if(typeof value==='number'&&Number.isFinite(value))return String(value)+' '+String(value).replace('.',',');
 if(typeof value==='object'){
-if(Array.isArray(value)){
-return value.map(searchText).join(' ');
-}
+if(Array.isArray(value))return value.map(searchText).join(' ');
 return Object.values(value).map(searchText).join(' ');
 }
 let s=String(value);
@@ -1694,13 +795,8 @@ return s+' '+s.replace(/,/g,'.')+' '+s.replace(/\./g,',');
 }
 
 function normalizeSearch(value){
-return String(value??'')
-.toLocaleLowerCase('de-DE')
-.normalize('NFD')
-.replace(/[\u0300-\u036f]/g,'')
-.replace(/ß/g,'ss')
-.replace(/,/g,'.')
-.trim();
+return String(value??'').toLocaleLowerCase('de-DE').normalize('NFD')
+.replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/,/g,'.').trim();
 }
 
 function filterPageItems(containerSelector,noResultsSelector,query){
@@ -1710,42 +806,31 @@ const q=normalizeSearch(query);
 const tokens=q?q.split(/\s+/).filter(Boolean):[];
 const items=[...container.querySelectorAll('[data-search]')];
 let visible=0;
-
 items.forEach(el=>{
 const hay=normalizeSearch(el.dataset.search||'');
 const match=!tokens.length||tokens.every(t=>hay.includes(t));
 el.hidden=!match;
 if(match)visible++;
 });
-
 const emptyBox=$(noResultsSelector);
-if(emptyBox){
-emptyBox.hidden=visible!==0||items.length===0;
-}
+if(emptyBox)emptyBox.hidden=visible!==0||items.length===0;
 }
 
 function renderSales(){
-let rows=salesFor($('#year').value)
-.sort((a,b)=>{
+let rows=salesFor($('#year').value).sort((a,b)=>{
 let da=parseDate(a.date)?.getTime()||0;
 let db=parseDate(b.date)?.getTime()||0;
 return db-da;
 });
-
 $('#salesContent').className='';
-
 $('#salesContent').innerHTML=`
 <div class="panel">
 <h2>Verkäufe · ${countSalesTransactions(rows)} Verkäufe · ${sum(rows).qty} verkaufte Artikel</h2>
 <div class="note" style="margin-bottom:8px">Ein Kaufvorgang kann mehrere Artikel enthalten. Die Suche wirkt nur auf der Seite Verkäufe (Texte, Zahlen, Beträge, Größen, Rechnungsnr. usw.).</div>
 <input id="saleSearch" type="search" placeholder="Nur in Verkäufen suchen: Artikel, Zahlen, Beträge, Größe, Rechnungsnr. …" style="width:100%;margin-bottom:8px">
-<div id="saleList">
-${rows.map(s=>saleCard(s)).join('')||'<div class="empty">Keine Verkäufe in diesem Jahr.</div>'}
-</div>
+<div id="saleList">${rows.map(s=>saleCard(s)).join('')||'<div class="empty">Keine Verkäufe in diesem Jahr.</div>'}</div>
 <div class="empty" id="salesNoResults" hidden>Keine passenden Verkäufe gefunden.</div>
-</div>
-`;
-
+</div>`;
 $('#saleSearch').addEventListener('input',e=>{
 e.stopPropagation();
 filterPageItems('#saleList','#salesNoResults',e.target.value);
@@ -1757,19 +842,13 @@ let c=calc(s);
 let it=matchItem(s);
 let st=!!s.isStorno;
 let unitCost=s.buyPrice!==undefined&&s.buyPrice!==null&&s.buyPrice!==''?n(s.buyPrice):n(it?.preis);
-
 let searchData=searchText(s)+' '+searchText(it||{})+' '+searchText(c)+' '+searchText(unitCost);
-
 return `
 <article class="sale" data-search="${esc(searchData)}">
 <div class="salehead">
-<div>
-<b>${esc(s.name||'Unbekannter Artikel')}</b>
-<div class="itemmeta">${esc(s.date||'')} · ${esc((s.platform||'').trim())} · ${esc(s.invoiceNr||'ohne Rechnungsnr.')}</div>
-</div>
+<div><b>${esc(s.name||'Unbekannter Artikel')}</b><div class="itemmeta">${esc(s.date||'')} · ${esc((s.platform||'').trim())} · ${esc(s.invoiceNr||'ohne Rechnungsnr.')}</div></div>
 <span class="pill ${st?'cancel':''}">${st?'STORNO':'VERKAUFT'}</span>
 </div>
-
 <div class="salegrid">
 <div><small>Menge</small><b>${c.qty}</b></div>
 <div><small>Umsatz</small><b>${money(c.revenue)}</b></div>
@@ -1785,9 +864,7 @@ function renderStock(){
 let items=articlesForYear($('#year').value);
 let qty=items.reduce((a,x)=>a+n(x.menge),0);
 let value=items.reduce((a,x)=>a+n(x.menge)*n(x.preis),0);
-
 $('#stockContent').className='';
-
 $('#stockContent').innerHTML=`
 <div class="grid">
 ${kpi('Unterschiedliche Artikel',items.length,'Lagerpositionen / Artikelnummern')}
@@ -1795,7 +872,6 @@ ${kpi('Gesamtstückzahl',qty,'Alle Mengen addiert')}
 ${kpi('Aktueller Warenwert',money(value),'Menge × Einkaufspreis')}
 ${kpi('Ø Wert pro Stück',money(qty?value/qty:0),'Durchschnittlicher EK')}
 </div>
-
 <div class="panel" style="margin-top:9px">
 <h2>Bestand nach Artikel</h2>
 <div class="note" style="margin-bottom:8px">Die Suche wirkt nur auf der Seite Lager (Texte, Zahlen, Preise, Mengen, Größen, Lagerorte usw.).</div>
@@ -1804,20 +880,11 @@ ${kpi('Ø Wert pro Stück',money(qty?value/qty:0),'Durchschnittlicher EK')}
 ${items.map(a=>{
 let itemValue=n(a.menge)*n(a.preis);
 let searchData=searchText(a)+' '+searchText(itemValue);
-return `
-<div class="itemrow" data-search="${esc(searchData)}">
-<div>
-<div class="itemname">${esc(a.name)}</div>
-<div class="itemmeta">${esc(a.artnr)} · ${esc(a.groesse||'')} · ${esc(a.ort||'')}</div>
-</div>
-<div class="itemvalue">${n(a.menge)} Stück<small>${money(itemValue)} Warenwert</small></div>
-</div>
-`;
+return `<div class="itemrow" data-search="${esc(searchData)}"><div><div class="itemname">${esc(a.name)}</div><div class="itemmeta">${esc(a.artnr)} · ${esc(a.groesse||'')} · ${esc(a.ort||'')}</div></div><div class="itemvalue">${n(a.menge)} Stück<small>${money(itemValue)} Warenwert</small></div></div>`;
 }).join('')||'<div class="empty">Für dieses Jahr sind keine Lagerdaten vorhanden.</div>'}
 </div>
 <div class="empty" id="stockNoResults" hidden>Keine passenden Lagerartikel gefunden.</div>
 </div>`;
-
 $('#stockSearch').addEventListener('input',e=>{
 e.stopPropagation();
 filterPageItems('#stockList','#stockNoResults',e.target.value);
@@ -1826,79 +893,21 @@ filterPageItems('#stockList','#stockNoResults',e.target.value);
 
 function createInventoryPDF(){
 let items=articlesForYear($('#year').value);
-
-if(!items.length){
-alert('Für das ausgewählte Jahr sind keine Lagerartikel vorhanden.');
-return;
-}
-
-let rows=items.map(a=>`
-<tr>
-<td>${esc(a.artnr||'')}</td>
-<td>${esc(a.name||'')}</td>
-<td>${esc(a.groesse||'')}</td>
-<td>${esc(a.zustand||'')}</td>
-<td>${n(a.menge)}</td>
-<td style="height:28px"></td>
-<td>${esc(a.ort||'')}</td>
-<td style="height:28px"></td>
-</tr>
-`).join('');
-
+if(!items.length){alert('Für das ausgewählte Jahr sind keine Lagerartikel vorhanden.');return}
+let rows=items.map(a=>`<tr><td>${esc(a.artnr||'')}</td><td>${esc(a.name||'')}</td><td>${esc(a.groesse||'')}</td><td>${esc(a.zustand||'')}</td><td>${n(a.menge)}</td><td style="height:28px"></td><td>${esc(a.ort||'')}</td><td style="height:28px"></td></tr>`).join('');
 let win=window.open('','_blank');
-
 if(!win){
-try{
-window.print();
-}catch(err){
-alert('Bitte erlaube Pop-ups oder drucke direkt über das Browser-Menü.');
-}
+try{window.print()}catch(err){alert('Bitte erlaube Pop-ups oder drucke direkt über das Browser-Menü.')}
 return;
 }
-
 win.document.open();
-win.document.write(`
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OneByOneFashion · Inventur</title>
+win.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OneByOneFashion · Inventur</title>
 <style>
 *{box-sizing:border-box}
-body{
-font-family:Arial,sans-serif;
-color:#111;
-font-size:10px;
-margin:0;
-padding:14px;
-}
-.printToolbar{
-display:flex;
-gap:10px;
-flex-wrap:wrap;
-align-items:center;
-padding:10px;
-margin-bottom:15px;
-background:#edf1f4;
-border:1px solid #ccd4dc;
-border-radius:8px;
-}
-.printToolbar button{
-appearance:none;
-border:0;
-border-radius:7px;
-padding:11px 16px;
-font-size:14px;
-font-weight:bold;
-cursor:pointer;
-background:#1b2935;
-color:#fff;
-}
-.printToolbar button.primary{
-background:#159b65;
-color:#fff;
-}
+body{font-family:Arial,sans-serif;color:#111;font-size:10px;margin:0;padding:14px}
+.printToolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px;margin-bottom:15px;background:#edf1f4;border:1px solid #ccd4dc;border-radius:8px}
+.printToolbar button{appearance:none;border:0;border-radius:7px;padding:11px 16px;font-size:14px;font-weight:bold;cursor:pointer;background:#1b2935;color:#fff}
+.printToolbar button.primary{background:#159b65;color:#fff}
 h1{font-size:19px;margin-bottom:5px}
 p{margin:4px 0 12px}
 table{width:100%;border-collapse:collapse}
@@ -1906,61 +915,24 @@ th,td{border:1px solid #555;padding:5px;text-align:left}
 th{background:#eee}
 .sign{margin-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @page{size:A4 landscape;margin:12mm}
-@media print{
-body{padding:0}
-.printToolbar{display:none!important}
-}
-</style>
-</head>
-<body>
-<div class="printToolbar">
-<button type="button" onclick="window.close()">← Zurück zur App</button>
-<button type="button" class="primary" id="doPrintBtn" onclick="printInventory()">Drucken / PDF sichern</button>
-</div>
-
+@media print{body{padding:0}.printToolbar{display:none!important}}
+</style></head><body>
+<div class="printToolbar"><button type="button" onclick="window.close()">← Zurück zur App</button><button type="button" class="primary" id="doPrintBtn" onclick="printInventory()">Drucken / PDF sichern</button></div>
 <div id="printArea">
 <h1>OneByOneFashion – Inventur</h1>
 <p>Inventurdatum: ____________________ &nbsp;&nbsp;&nbsp; Geprüft von: ____________________</p>
-<table>
-<thead>
-<tr>
-<th>Artikelnummer</th><th>Artikel</th><th>Größe</th><th>Zustand</th>
-<th>Sollbestand</th><th>Tatsächlich vorhanden</th><th>Lagerort</th><th>Bemerkungen</th>
-</tr>
-</thead>
-<tbody>${rows}</tbody>
-</table>
-<div class="sign">
-<span>Unterschrift: ______________________________</span>
-<span>Datum: __________________</span>
+<table><thead><tr><th>Artikelnummer</th><th>Artikel</th><th>Größe</th><th>Zustand</th><th>Sollbestand</th><th>Tatsächlich vorhanden</th><th>Lagerort</th><th>Bemerkungen</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="sign"><span>Unterschrift: ______________________________</span><span>Datum: __________________</span></div>
 </div>
-</div>
-
 <script>
 function printInventory(){
-try{
-window.focus();
-window.print();
-}catch(error){
-setTimeout(function(){
-try{window.print();}catch(e){
-alert('Drucken ist nicht möglich: '+e.message);
-}
-},150);
-}
+try{window.focus();window.print()}
+catch(error){setTimeout(function(){try{window.print()}catch(e){alert('Drucken ist nicht möglich: '+e.message)}},150)}
 }
 <\/script>
-</body>
-</html>
-`);
+</body></html>`);
 win.document.close();
-
-win.onload=()=>{
-try{
-win.focus();
-win.print();
-}catch(error){}
-};
+win.onload=()=>{try{win.focus();win.print()}catch(error){}};
 }
 
 function render(){
@@ -1977,41 +949,22 @@ $('#status').textContent='Noch kein Backup geladen';
 renderCompare();
 return;
 }
-
-renderHome();
-renderSales();
-renderBest();
-renderStock();
-renderCompare();
-
+renderHome();renderSales();renderBest();renderStock();renderCompare();
 let valid=validSales();
 let soldUnits=sum(valid).qty;
 let saleCount=countSalesTransactions(valid);
 let stornoCount=countStornierungen(DB.sales);
-
-$('#status').textContent=
-`${DB.artikel.length} Lagerpositionen · `+
-`${saleCount} Verkäufe · `+
-`${soldUnits} verkaufte Artikel · `+
-`${stornoCount} Stornierungen`;
+$('#status').textContent=`${DB.artikel.length} Lagerpositionen · ${saleCount} Verkäufe · ${soldUnits} verkaufte Artikel · ${stornoCount} Stornierungen`;
 }
 
 function showPage(page){
-document.querySelectorAll('[data-page]').forEach(b=>{
-b.classList.toggle('active',b.dataset.page===page);
-});
-
-document.querySelectorAll('.page').forEach(x=>{
-x.classList.toggle('active',x.id===page);
-});
-
+document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));
 if(page==='backups')renderYearBackupCards();
 if(page==='downloads')renderDownloadYearCards();
 }
 
-document.querySelectorAll('[data-page]').forEach(b=>{
-b.onclick=()=>showPage(b.dataset.page);
-});
+document.querySelectorAll('[data-page]').forEach(b=>{b.onclick=()=>showPage(b.dataset.page)});
 
 function readFileAsText(file){
 return new Promise((resolve,reject)=>{
@@ -2021,118 +974,82 @@ const reader=new FileReader();
 reader.onload=()=>resolve(String(reader.result||''));
 reader.onerror=()=>reject(new Error('Datei konnte nicht gelesen werden.'));
 reader.readAsText(file,'UTF-8');
-}catch(e){
-reject(new Error('Datei konnte nicht gelesen werden.'));
-}
+}catch(e){reject(new Error('Datei konnte nicht gelesen werden.'))}
 };
-
-if(file&&typeof file.text==='function'){
-file.text().then(resolve).catch(fallbackReader);
-}else{
-fallbackReader();
-}
+if(file&&typeof file.text==='function')file.text().then(resolve).catch(fallbackReader);
+else fallbackReader();
 });
 }
 
+/*
+ * Jahresimport:
+ * Der Import liest die Datei und prüft die beiden benötigten Datenfelder.
+ * Erst danach wird das ausgewählte Jahr ersetzt und gespeichert.
+ */
 async function importYearBackup(year,file){
 if(!file||!year||uploadBusy)return;
 uploadBusy=true;
-
 $('#backupPageStatus').textContent='Datei „'+(file.name||'')+'“ für '+year+' wird eingelesen …';
-
 try{
 let textContent=await readFileAsText(file);
 let data=JSON.parse(String(textContent||'').replace(/^\uFEFF/,'').trim());
-
-if(!data||typeof data!=='object'){
-throw new Error('Die ausgewählte Datei enthält keine gültigen JSON-Daten.');
-}
-
+if(!data||typeof data!=='object')throw new Error('Die ausgewählte Datei enthält keine gültigen JSON-Daten.');
 let container=data.data||data.db||data.backup||data;
 let articles=Array.isArray(data.artikel)?data.artikel:
 Array.isArray(data.articles)?data.articles:
 Array.isArray(container?.artikel)?container.artikel:
-Array.isArray(container?.articles)?container.articles:
-null;
-
+Array.isArray(container?.articles)?container.articles:null;
 let sales=Array.isArray(data.sales)?data.sales:
 Array.isArray(data.verkaeufe)?data.verkaeufe:
 Array.isArray(data.verkäufe)?data.verkäufe:
 Array.isArray(container?.sales)?container.sales:
-Array.isArray(container?.verkaeufe)?container.verkaeufe:
-null;
+Array.isArray(container?.verkaeufe)?container.verkaeufe:null;
 
 if(!articles||!sales){
-throw new Error(
-'Die Datei wurde geöffnet, enthält aber nicht die erwarteten Datenfelder „artikel“ und „sales“. Bitte wähle eine JSON-Sicherung deiner Lager-App.'
-);
+throw new Error('Die Datei wurde geöffnet, enthält aber nicht die erwarteten Datenfelder „artikel“ und „sales“. Bitte wähle eine JSON-Sicherung deiner Lager-App.');
 }
 
-storeYearBackup(year,{
-artikel:articles,
-sales:sales
-});
-
+storeYearBackup(year,{artikel:articles,sales:sales});
 fillYears();
 render();
 renderYearBackupCards();
 renderDownloadYearCards();
 
 let saved=await saveDatabase();
-
-alert(
-'Backup für '+year+' wurde erfolgreich eingelesen.\n\n'+
-'Verkaufspositionen: '+sales.length+'\n'+
-'Lagerpositionen: '+articles.length+'\n\n'+
-'Alle anderen Jahres-Backups bleiben erhalten.\n\n'+
-(saved?'Daten wurden lokal gespeichert.':'Achtung: Lokale Speicherung fehlgeschlagen.')
-);
-
+alert('Backup für '+year+' wurde erfolgreich eingelesen.\n\nVerkaufspositionen: '+sales.length+'\nLagerpositionen: '+articles.length+'\n\nAlle anderen Jahres-Backups bleiben erhalten.\n\n'+(saved?'Daten wurden lokal gespeichert.':'Achtung: Lokale Speicherung fehlgeschlagen.'));
 }catch(err){
 alert('Importfehler für '+year+':\n\n'+err.message);
 $('#backupPageStatus').textContent='Import fehlgeschlagen: '+err.message;
-}finally{
-uploadBusy=false;
-}
+}finally{uploadBusy=false}
 }
 
 function triggerYearUpload(year){
 activeUploadYear=String(year);
 let input=$('#sharedYearFile');
 $('#backupPageStatus').textContent='Dateiauswahl für '+year+' wird geöffnet …';
-try{
-input.value='';
-}catch(e){}
+try{input.value=''}catch(e){}
 input.click();
 }
 
+/*
+ * NEU: Das Dateifeld wird nur über "change" verarbeitet.
+ * Der zusätzliche input-Listener und der verzögerte window-focus-Listener
+ * wurden entfernt, damit dieselbe große Datei auf iOS nicht doppelt
+ * eingelesen wird.
+ */
 async function consumeSelectedYearFile(input){
-let files=input.files;
-let file=files&&files.length?files[0]:null;
+let file=input.files&&input.files.length?input.files[0]:null;
 let year=activeUploadYear;
 if(!file||!year)return;
 activeUploadYear=null;
-try{input.value='';}catch(e){}
+try{input.value=''}catch(e){}
 await importYearBackup(year,file);
 }
 
-$('#sharedYearFile').addEventListener('change',e=>{
-consumeSelectedYearFile(e.target);
-});
-
-$('#sharedYearFile').addEventListener('input',e=>{
-consumeSelectedYearFile(e.target);
-});
-
-window.addEventListener('focus',()=>{
-setTimeout(()=>{
-let input=$('#sharedYearFile');
-if(input&&input.files&&input.files.length&&activeUploadYear){
-consumeSelectedYearFile(input);
-}else if(activeUploadYear){
-$('#backupPageStatus').textContent='Keine Datei für '+activeUploadYear+' ausgewählt.';
-}
-},350);
+$('#sharedYearFile').addEventListener('change',e=>consumeSelectedYearFile(e.target));
+$('#sharedYearFile').addEventListener('cancel',()=>{
+activeUploadYear=null;
+$('#backupPageStatus').textContent='Dateiauswahl abgebrochen.';
 });
 
 $('#yearBackupGrid').addEventListener('click',e=>{
@@ -2145,163 +1062,74 @@ function downloadBlob(content,fileName,type){
 let blob=new Blob([content],{type});
 let url=URL.createObjectURL(blob);
 let a=document.createElement('a');
-
-a.href=url;
-a.download=fileName;
-document.body.appendChild(a);
-a.click();
-a.remove();
-
+a.href=url;a.download=fileName;
+document.body.appendChild(a);a.click();a.remove();
 setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* Beim Einzel-Export wird das interne Analysefeld nicht mit exportiert. */
+function cleanSalesForExport(sales){
+return sales.map(s=>{
+let copy={...s};
+delete copy._analysisYear;
+return copy;
+});
 }
 
 function downloadYearBackup(year){
 let backup=DB.yearBackups?.[String(year)];
-
-if(!backup){
-alert('Für '+year+' ist kein Backup gespeichert.');
-return;
+if(!backup){alert('Für '+year+' ist kein Backup gespeichert.');return}
+let data={artikel:backup.artikel||[],sales:cleanSalesForExport(backup.sales||[])};
+downloadBlob(JSON.stringify(data),'OneByOneFashion_Backup_'+year+'.json','application/json');
 }
 
-let data={
-artikel:backup.artikel||[],
-sales:backup.sales||[]
-};
-
-downloadBlob(
-JSON.stringify(data),
-'OneByOneFashion_Backup_'+year+'.json',
-'application/json'
-);
-}
-
-/* Gesamt-JSON-Import:
-   Die bisherige Datenbank wird erst nach erfolgreicher Prüfung ersetzt. */
+/* Gesamt-JSON-Import: bisherige Daten werden erst nach Prüfung ersetzt. */
 async function importFullBackup(file){
 if(!file)return;
-
-if(!confirm(
-'ACHTUNG: Das Laden dieser JSON-Datei ersetzt ALLE bisher gespeicherten Daten der Analyse-App.\n\n'+
-'Deine bisherigen Jahres-Backups und Verkaufsdaten werden überschrieben.\n\n'+
-'Möchtest du fortfahren?'
-)){
-return;
-}
-
+if(!confirm('ACHTUNG: Das Laden dieser JSON-Datei ersetzt ALLE bisher gespeicherten Daten der Analyse-App.\n\nDeine bisherigen Jahres-Backups und Verkaufsdaten werden überschrieben.\n\nMöchtest du fortfahren?'))return;
 if(uploadBusy)return;
 uploadBusy=true;
-
 try{
 $('#storageStatus').textContent='JSON-Datei wird eingelesen und geprüft …';
-
 let raw=await readFileAsText(file);
 let data=JSON.parse(String(raw||'').replace(/^\uFEFF/,'').trim());
-
-if(!data||typeof data!=='object'||Array.isArray(data)){
-throw new Error('Die Datei ist kein gültiges JSON-Gesamtbackup.');
-}
-
+if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Die Datei ist kein gültiges JSON-Gesamtbackup.');
 let newDB;
 
-if(
-data.yearBackups&&
-typeof data.yearBackups==='object'&&
-!Array.isArray(data.yearBackups)&&
-Array.isArray(data.artikel)&&
-Array.isArray(data.sales)
-){
-newDB={
-...data,
-artikel:data.artikel,
-sales:data.sales,
-yearBackups:data.yearBackups
-};
-
-}else if(
-Array.isArray(data.artikel)&&
-Array.isArray(data.sales)
-){
-newDB={
-artikel:data.artikel,
-sales:data.sales,
-yearBackups:{}
-};
-
+if(data.yearBackups&&typeof data.yearBackups==='object'&&!Array.isArray(data.yearBackups)&&Array.isArray(data.artikel)&&Array.isArray(data.sales)){
+newDB={...data,artikel:data.artikel,sales:data.sales,yearBackups:data.yearBackups};
+}else if(Array.isArray(data.artikel)&&Array.isArray(data.sales)){
+newDB={artikel:data.artikel,sales:data.sales,yearBackups:{}};
 }else{
 let container=data.data||data.db||data.backup||data;
-
-let articles=Array.isArray(container.artikel)
-?container.artikel
-:Array.isArray(container.articles)
-?container.articles
-:null;
-
-let sales=Array.isArray(container.sales)
-?container.sales
-:Array.isArray(container.verkaeufe)
-?container.verkaeufe
-:Array.isArray(container.verkäufe)
-?container.verkäufe
-:null;
-
-if(!articles||!sales){
-throw new Error('Die JSON-Datei enthält keine gültigen Bereiche „artikel“ und „sales“.');
+let articles=Array.isArray(container.artikel)?container.artikel:Array.isArray(container.articles)?container.articles:null;
+let sales=Array.isArray(container.sales)?container.sales:Array.isArray(container.verkaeufe)?container.verkaeufe:Array.isArray(container.verkäufe)?container.verkäufe:null;
+if(!articles||!sales)throw new Error('Die JSON-Datei enthält keine gültigen Bereiche „artikel“ und „sales“.');
+newDB={artikel:articles,sales:sales,yearBackups:{}};
 }
 
-newDB={
-artikel:articles,
-sales:sales,
-yearBackups:{}
-};
-}
+if(!Array.isArray(newDB.artikel)||!Array.isArray(newDB.sales))throw new Error('Die Artikel- oder Verkaufsliste ist ungültig.');
 
-if(!Array.isArray(newDB.artikel)||!Array.isArray(newDB.sales)){
-throw new Error('Die Artikel- oder Verkaufsliste ist ungültig.');
-}
-
-/* Erst nach erfolgreicher Prüfung die bisherige Datenbank ersetzen. */
+/* Erst nach erfolgreicher Prüfung wird die bisherige Datenbank ersetzt. */
 DB=newDB;
-
-if(!DB.yearBackups||typeof DB.yearBackups!=='object'){
-DB.yearBackups={};
-}
-
-if(Object.keys(DB.yearBackups).length){
-rebuildFromYearBackups();
-}else{
-migrateLegacyData();
-}
+if(!DB.yearBackups||typeof DB.yearBackups!=='object')DB.yearBackups={};
+if(Object.keys(DB.yearBackups).length)rebuildFromYearBackups();
+else migrateLegacyData();
 
 fillYears();
 render();
 renderYearBackupCards();
 renderDownloadYearCards();
-
 let saved=await saveDatabase();
-
 let valid=validSales();
 let saleCount=countSalesTransactions(valid);
 let soldUnits=sum(valid).qty;
 let stornoCount=countStornierungen(DB.sales);
-
-alert(
-'Gesamt-Backup wurde erfolgreich geladen.\n\n'+
-'Verkaufte Artikel: '+soldUnits+'\n'+
-'Verkäufe: '+saleCount+'\n'+
-'Stornierungen: '+stornoCount+'\n'+
-'Lagerpositionen: '+DB.artikel.length+'\n'+
-'Jahres-Backups: '+Object.keys(DB.yearBackups||{}).length+'\n\n'+
-(saved
-?'Alle Daten wurden lokal gespeichert.'
-:'ACHTUNG: Die lokale Speicherung ist fehlgeschlagen. Bitte exportiere die Daten erneut und prüfe den Gerätespeicher.')
-);
-
+alert('Gesamt-Backup wurde erfolgreich geladen.\n\nVerkaufte Artikel: '+soldUnits+'\nVerkäufe: '+saleCount+'\nStornierungen: '+stornoCount+'\nLagerpositionen: '+DB.artikel.length+'\nJahres-Backups: '+Object.keys(DB.yearBackups||{}).length+'\n\n'+(saved?'Alle Daten wurden lokal gespeichert.':'ACHTUNG: Die lokale Speicherung ist fehlgeschlagen. Bitte exportiere die Daten erneut und prüfe den Gerätespeicher.'));
 }catch(err){
 alert('Das Gesamt-Backup konnte nicht geladen werden:\n\n'+err.message);
 $('#storageStatus').textContent='Import fehlgeschlagen: '+err.message;
-}finally{
-uploadBusy=false;
-}
+}finally{uploadBusy=false}
 }
 
 function csvCell(value){
@@ -2310,207 +1138,112 @@ return '"'+s.replace(/"/g,'""')+'"';
 }
 
 function downloadSalesCSV(){
-let rows=[
-['Jahr','Datum','Rechnungsnummer','Plattform','Artikelnummer','Artikel','Menge','Umsatz','Einkauf/Stück','Warengewinn','Versand','Gebühren','Gewinn nach Kosten','Storno']
-];
-
+let rows=[['Jahr','Datum','Rechnungsnummer','Plattform','Artikelnummer','Artikel','Menge','Umsatz','Einkauf/Stück','Warengewinn','Versand','Gebühren','Gewinn nach Kosten','Storno']];
 for(const s of DB.sales){
 let c=calc(s);
-rows.push([
-s._analysisYear||dateYear(s.date)||'',
-s.date||'',
-s.invoiceNr||'',
-s.platform||'',
-s.artnr||'',
-s.name||'',
-s.qty||'',
-s.total||'',
-s.buyPrice??'',
-s.isStorno?'':c.profit,
-s.shipping||'',
-s.fees||'',
-s.isStorno?'':c.netProfit,
-s.isStorno?'Ja':'Nein'
-]);
+rows.push([s._analysisYear||dateYear(s.date)||'',s.date||'',s.invoiceNr||'',s.platform||'',s.artnr||'',s.name||'',s.qty||'',s.total||'',s.buyPrice??'',s.isStorno?'':c.profit,s.shipping||'',s.fees||'',s.isStorno?'':c.netProfit,s.isStorno?'Ja':'Nein']);
 }
-
-downloadBlob(
-'\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),
-'OneByOneFashion_Verkaeufe.csv',
-'text/csv;charset=utf-8'
-);
+downloadBlob('\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),'OneByOneFashion_Verkaeufe.csv','text/csv;charset=utf-8');
 }
 
 function downloadBestCSV(){
 let groups=itemGroups(validSales());
 let rows=[['Artikel','Verkaufte Stück','Umsatz','Einkaufskosten','Warengewinn','Verkaufspositionen','Varianten']];
-
-groups.forEach(g=>{
-rows.push([g.name,g.qty,g.rev,g.cost,g.profit,g.count,g.variants.size]);
-});
-
-downloadBlob(
-'\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),
-'OneByOneFashion_Bestseller.csv',
-'text/csv;charset=utf-8'
-);
+groups.forEach(g=>rows.push([g.name,g.qty,g.rev,g.cost,g.profit,g.count,g.variants.size]));
+downloadBlob('\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),'OneByOneFashion_Bestseller.csv','text/csv;charset=utf-8');
 }
 
 function downloadYearCSV(){
 let years=getYears().sort((a,b)=>a-b);
 let rows=[['Jahr','Verkaufspositionen','Verkaufte Stück','Umsatz','Einkaufskosten','Warengewinn','Versandkosten','Gebühren','Gewinn nach Kosten','Marge']];
-
 years.forEach(year=>{
 let t=sum(salesFor(String(year)));
-rows.push([
-year,t.rows,t.qty,t.rev,t.cost,t.profit,t.shipping,t.fees,t.netProfit,margin(t).toFixed(2)
-]);
+rows.push([year,t.rows,t.qty,t.rev,t.cost,t.profit,t.shipping,t.fees,t.netProfit,margin(t).toFixed(2)]);
 });
-
-downloadBlob(
-'\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),
-'OneByOneFashion_Jahresuebersicht.csv',
-'text/csv;charset=utf-8'
-);
+downloadBlob('\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),'OneByOneFashion_Jahresuebersicht.csv','text/csv;charset=utf-8');
 }
 
-$('#year').onchange=()=>{
-render();
-};
-
+$('#year').onchange=()=>render();
 $('#compareYears').addEventListener('change',renderCompare);
 
 document.addEventListener('click',e=>{
 let b=e.target.closest('[data-invoice]');
-
 if(b){
 let s=DB.sales.find(x=>String(x.id)===String(b.dataset.invoice));
 if(!s?.invoiceImg)return;
-
 invoiceData=s.invoiceImg;
 invoiceFileName='Rechnung_'+(s.invoiceNr||s.id||Date.now());
-
 $('#modalTitle').textContent='Rechnung · '+(s.invoiceNr||s.name||'');
-
 if(invoiceData.startsWith('data:image')){
 let mime=invoiceData.match(/^data:([^;]+)/)?.[1]||'image/jpeg';
 invoiceMimeType=mime;
-
-$('#modalBody').innerHTML=`
-<img
-src="${invoiceData}"
-alt="Rechnung"
-id="invoiceImage"
-draggable="true"
->
-<p class="note" style="text-align:center;margin-top:10px">
-Auf dem iPhone kannst du das Bild über „Teilen / In Fotos sichern“ speichern.
-</p>`;
+$('#modalBody').innerHTML=`<img src="${invoiceData}" alt="Rechnung" id="invoiceImage" draggable="true"><p class="note" style="text-align:center;margin-top:10px">Auf dem iPhone kannst du das Bild über „Teilen / In Fotos sichern“ speichern.</p>`;
 }else if(invoiceData.startsWith('data:application/pdf')){
 invoiceMimeType='application/pdf';
-$('#modalBody').innerHTML=`
-<iframe
-src="${invoiceData}"
-title="Rechnung"
-style="width:100%;height:70vh;border:0;background:#fff"
-></iframe>`;
+$('#modalBody').innerHTML=`<iframe src="${invoiceData}" title="Rechnung" style="width:100%;height:70vh;border:0;background:#fff"></iframe>`;
 }else{
 $('#modalBody').innerHTML='<p class="note">Dieses Rechnungsformat kann nicht direkt angezeigt werden. Bitte prüfe das gespeicherte Dateiformat.</p>';
 }
-
 $('#modal').classList.add('open');
 return;
 }
-
 let downloadYearButton=e.target.closest('[data-download-year]');
-if(downloadYearButton){
-downloadYearBackup(downloadYearButton.dataset.downloadYear);
-return;
-}
-
+if(downloadYearButton){downloadYearBackup(downloadYearButton.dataset.downloadYear);return}
 let loadYearButton=e.target.closest('[data-load-year]');
-if(loadYearButton){
-triggerYearUpload(loadYearButton.dataset.loadYear);
-return;
-}
-
-if(e.target.closest('#inventoryPdfDownload')){
-createInventoryPDF();
-}
+if(loadYearButton){triggerYearUpload(loadYearButton.dataset.loadYear);return}
+if(e.target.closest('#inventoryPdfDownload'))createInventoryPDF();
 });
 
 $('#back').onclick=()=>{
 $('#modal').classList.remove('open');
 invoiceData=null;
 };
-
 $('#modal').onclick=e=>{
-if(e.target.id==='modal'){
-$('#modal').classList.remove('open');
-invoiceData=null;
-}
+if(e.target.id==='modal'){$('#modal').classList.remove('open');invoiceData=null}
 };
 
 $('#shareInvoice').onclick=async()=>{
 if(!invoiceData)return;
-
 try{
 let response=await fetch(invoiceData);
 let blob=await response.blob();
-
 let extension='jpg';
 if(blob.type==='image/png')extension='png';
 if(blob.type==='image/webp')extension='webp';
 if(blob.type==='application/pdf')extension='pdf';
-
-let file=new File(
-[blob],
-invoiceFileName+'.'+extension,
-{type:blob.type||invoiceMimeType}
-);
-
+let file=new File([blob],invoiceFileName+'.'+extension,{type:blob.type||invoiceMimeType});
 if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
-await navigator.share({
-files:[file],
-title:invoiceFileName
-});
-}else{
-window.print();
-}
+await navigator.share({files:[file],title:invoiceFileName});
+}else{window.print()}
 }catch(err){
 if(err.name!=='AbortError'){
-try{window.print();}catch(e){
-alert('Das Teilen der Rechnung war nicht möglich. Bitte versuche es erneut.');
-}
+try{window.print()}catch(e){alert('Das Teilen der Rechnung war nicht möglich. Bitte versuche es erneut.')}
 }
 }
 };
 
-/* Gesamt-JSON-Export mit sämtlichen gespeicherten Daten. */
+/*
+ * NEU: Gesamt-Export ohne doppelte Kopie der abgeleiteten DB.sales-Liste.
+ * Die Jahres-Backups bleiben vollständig erhalten und enthalten alle Bilder.
+ * Das Format ist weiterhin mit dem Gesamt-Import dieser App kompatibel.
+ */
 $('#saveBtn').onclick=async()=>{
 if(!DB||!Array.isArray(DB.artikel)||!Array.isArray(DB.sales)){
 alert('Es sind keine gültigen Analysedaten zum Speichern vorhanden.');
 return;
 }
-
 $('#storageStatus').textContent='Gesamt-Backup wird vorbereitet …';
-
 let backupData={
-...DB,
+artikel:[],
+sales:[],
+yearBackups:DB.yearBackups||{},
 exportedAt:new Date().toISOString(),
 appName:'OneByOneFashion Analyse',
 backupVersion:2
 };
-
 try{
 let json=JSON.stringify(backupData);
-
-downloadBlob(
-json,
-'OneByOneFashion_Analyse_Gesamtbackup_'+new Date().toISOString().slice(0,10)+'.json',
-'application/json;charset=utf-8'
-);
-
+downloadBlob(json,'OneByOneFashion_Analyse_Gesamtbackup_'+new Date().toISOString().slice(0,10)+'.json','application/json;charset=utf-8');
 $('#storageStatus').textContent='Gesamt-JSON-Backup wurde erstellt.';
 }catch(err){
 alert('Das JSON-Backup konnte nicht erstellt werden:\n\n'+err.message);
@@ -2518,10 +1251,7 @@ $('#storageStatus').textContent='JSON-Export fehlgeschlagen.';
 }
 };
 
-$('#loadFullBackupBtn').onclick=()=>{
-$('#fullBackupFile').click();
-};
-
+$('#loadFullBackupBtn').onclick=()=>$('#fullBackupFile').click();
 $('#fullBackupFile').onchange=async()=>{
 let file=$('#fullBackupFile').files?.[0];
 if(file)await importFullBackup(file);
